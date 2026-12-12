@@ -359,6 +359,20 @@
     display:flex;flex-direction:column;gap:9px;
   }
   .cp-q{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+  .cp-hint{margin:-3px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
+  .complete-panel .amtwrap .inp{font-size:16px;font-weight:600;padding:10px 32px 10px 11px}
+  .complete-panel .formerr{min-height:0}
+
+  .plan.is-skipped{background:var(--surface-2);box-shadow:none;border-style:dashed}
+  .plan.is-skipped .plan-title{color:var(--ink-2)}
+  .plan.is-skipped .plan-date{color:var(--ink-3);background:var(--surface-3)}
+  .plan.is-skipped .plan-amt{color:var(--ink-3);font-weight:600;text-decoration:line-through;text-decoration-color:var(--line-2)}
+  .plan.is-skipped .skip-chip{flex:1 1 auto;min-width:0}
+  .plan-memo.actual{color:var(--ink-2);font-weight:600}
+  .skip-chip{
+    font-size:11.5px;font-weight:600;color:var(--ink-3);background:var(--surface-3);
+    border-radius:9px;padding:7px 10px;align-self:center;
+  }
 
   .inline-confirm{
     margin-top:10px;padding:11px;border-radius:11px;background:var(--red-soft);
@@ -943,6 +957,8 @@
     completing: null,
     completeCat: '기타',
     completeImpulse: false,
+    completeActual: '',
+    completeErr: '',
     editingPlan: null,
     deletingPlan: null,
     deletingTx: null,
@@ -1153,7 +1169,7 @@
 
     var marks = planMonths().filter(function(pm){
       if (pm <= base) return false;
-      return getPlans(pm).some(function(p){ return !p.done; });
+      return getPlans(pm).some(function(p){ return !p.done && !p.skipped; });
     });
     if (!marks.length) return fut;
 
@@ -1163,7 +1179,7 @@
     while (m < last && k < 240){
       m = addMonths(m, 1); k++;
       var ms = monthStats(m);
-      var planList = getPlans(m).filter(function(p){ return !p.done; });
+      var planList = getPlans(m).filter(function(p){ return !p.done && !p.skipped; });
       var planSum = 0;
       planList.forEach(function(p){ planSum += num(p.amount); });
       series.push({
@@ -1228,9 +1244,11 @@
       if (wd != null) byWeek[wd] += a;
     });
 
-    var bound = 0, planCount = 0, doneCount = 0;
+    var bound = 0, planCount = 0, doneCount = 0, skippedCount = 0;
     plans.forEach(function(p){
-      if (p.done){ doneCount++; } else { bound += num(p.amount); planCount++; }
+      if (p.done){ doneCount++; }
+      else if (p.skipped){ skippedCount++; }
+      else { bound += num(p.amount); planCount++; }
     });
 
     var carry = carryInto(m);
@@ -1254,6 +1272,7 @@
       txs: txs,
       planCount: planCount,
       doneCount: doneCount,
+      skippedCount: skippedCount,
       byCat: byCat,
       byWeek: byWeek,
       impCount: impCount,
@@ -1434,7 +1453,7 @@
     q('#pbNote').textContent = '';
 
     // upcoming plans
-    var upcoming = s.plans.filter(function(p){ return !p.done; }).slice().sort(function(a,b){
+    var upcoming = s.plans.filter(function(p){ return !p.done && !p.skipped; }).slice().sort(function(a,b){
       if (!a.date && !b.date) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
@@ -1572,7 +1591,8 @@
 
   function sortPlans(arr){
     return arr.slice().sort(function(a,b){
-      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      var ao = !!(a.done || a.skipped), bo = !!(b.done || b.skipped);
+      if (ao !== bo) return ao ? 1 : -1;
       if (!a.date && !b.date) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
@@ -1583,7 +1603,8 @@
   function renderPlans(){
     var s = summary(state.month);
     var plans = sortPlans(s.plans);
-    q('#planTag').textContent = s.planCount + '건' + (s.doneCount ? ' · 완료 ' + s.doneCount : '');
+    q('#planTag').textContent = s.planCount + '건' + (s.doneCount ? ' · 완료 ' + s.doneCount : '') +
+      (s.skippedCount ? ' · 지출 안 함 ' + s.skippedCount : '');
     q('#planBound').textContent = won(s.bound);
     var list = q('#planList');
     q('#futureCardPlans').innerHTML = futureCardHtml(s.fut, true);
@@ -1596,20 +1617,32 @@
     list.innerHTML = plans.map(function(p){
       var id = esc(p.id);
       var done = !!p.done;
+      var skipped = !done && !!p.skipped;
       var isCompleting = state.completing === p.id;
       var isDeleting = state.deletingPlan === p.id;
-      var html = '<li class="plan' + (done ? ' is-done' : '') + '" data-id="' + id + '">';
+      var actual = num(p.actualAmount != null ? p.actualAmount : p.amount);
+      var html = '<li class="plan' + (done ? ' is-done' : (skipped ? ' is-skipped' : '')) + '" data-id="' + id + '">';
       if (done) html += '<span class="stamp">지출<small>완료</small></span>';
       html += '<div class="plan-top">' +
           '<span class="plan-date' + (p.date ? '' : ' noset') + '">' + (p.date ? esc(dLabel(p.date)) : '날짜 미정') + '</span>' +
           '<span class="plan-title">' + esc(p.title) + '</span>' +
-          '<span class="plan-amt">' + won(p.amount) + '</span>' +
+          '<span class="plan-amt">' + won(done ? actual : p.amount) + '</span>' +
         '</div>';
-      if (p.date && !done) html += '<div class="plan-memo">' + esc(dday(p.date)) + '</div>';
+      if (p.date && !done && !skipped) html += '<div class="plan-memo">' + esc(dday(p.date)) + '</div>';
       if (p.memo) html += '<div class="plan-memo">' + esc(p.memo) + '</div>';
+      if (done && num(p.actualAmount) !== num(p.amount)){
+        html += '<div class="plan-memo actual">예상 ' + won(p.amount) + ' → 실제 ' + won(actual) + '</div>';
+      }
 
       if (isCompleting){
         html += '<div class="complete-panel">' +
+          '<div class="cp-q">실제로 얼마 썼어?</div>' +
+          '<div class="amtwrap">' +
+            '<input class="inp cp-amt" id="cpAmount" inputmode="numeric" autocomplete="off" aria-label="실제로 쓴 돈" placeholder="' + esc(fmt(p.amount)) + '" value="' + esc(state.completeActual === '' ? '' : fmt(state.completeActual)) + '">' +
+            '<span class="unit">원</span>' +
+          '</div>' +
+          '<p class="cp-hint">예상 ' + won(p.amount) + ' · 차액은 자유예산에 반영돼' +
+            (num(p.amount) > 0 ? ' (덜 쓰면 자유예산으로 돌아오고, 더 쓰면 그만큼 빠져)' : '') + '</p>' +
           '<div class="cp-q">어디에 쓴 돈이야?</div>' +
           '<div class="catgrid">' + EXPENSE_CATS.map(function(c){
             return '<button type="button" class="catbtn' + (state.completeCat === c ? ' on' : '') + '" data-act="complete-cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
@@ -1618,22 +1651,28 @@
             '<button type="button" class="impbtn' + (state.completeImpulse ? ' on' : '') + '" data-act="complete-imp">⚡ 충동소비였어</button>' +
             '<div style="display:flex;gap:6px">' +
               '<button class="mini" data-act="complete-cancel">취소</button>' +
-              '<button class="mini primary" data-act="complete-go" data-id="' + id + '">기록하고 완료</button>' +
+              '<button class="mini primary" data-act="complete-go" data-id="' + id + '">소비내역에 기록</button>' +
             '</div>' +
-          '</div></div>';
+          '</div>' +
+          (state.completeErr ? '<p class="formerr" id="cpErr">' + esc(state.completeErr) + '</p>' : '') +
+        '</div>';
       } else if (isDeleting){
-        html += '<div class="inline-confirm"><p>이 일정을 지울까?</p><div class="ic-actions">' +
+        html += '<div class="inline-confirm"><p>이 일정을 지울까? 되돌릴 수 없어.</p><div class="ic-actions">' +
           '<button class="mini danger" data-act="del-plan-yes" data-id="' + id + '">삭제</button>' +
           '<button class="mini" data-act="del-plan-no">취소</button></div></div>';
       } else {
         html += '<div class="plan-actions">';
-        if (!done){
-          html += '<button class="mini primary" data-act="ask-complete" data-id="' + id + '">지출 완료</button>' +
-                  '<button class="mini" data-act="edit-plan" data-id="' + id + '">수정</button>' +
-                  '<button class="mini danger" data-act="del-plan" data-id="' + id + '">삭제</button>';
-        } else {
+        if (done){
           html += '<span class="done-chip">' + esc(p.doneCat || '기타') + ' · 가계부에 기록됨</span>' +
                   '<button class="mini" data-act="uncomplete" data-id="' + id + '">완료 취소</button>';
+        } else if (skipped){
+          html += '<span class="skip-chip">지출 안 함 · 자유예산 복구됨</span>' +
+                  '<button class="mini" data-act="unskip-plan" data-id="' + id + '">되돌리기</button>' +
+                  '<button class="mini danger" data-act="del-plan" data-id="' + id + '">지우기</button>';
+        } else {
+          html += '<button class="mini primary" data-act="ask-complete" data-id="' + id + '">지출 완료</button>' +
+                  '<button class="mini" data-act="skip-plan" data-id="' + id + '">지출 안 함</button>' +
+                  '<button class="mini" data-act="edit-plan" data-id="' + id + '">수정</button>';
         }
         html += '</div>';
       }
@@ -2122,31 +2161,52 @@
     var i = plans.findIndex(function(p){ return p.id === id; });
     if (i < 0) return;
     var p = plans[i];
+    var actual = num(state.completeActual);
+    if (!(actual > 0)){
+      state.completeErr = '실제로 쓴 돈을 입력해줘.';
+      renderPlans();
+      var box = q('#cpAmount');
+      if (box) box.focus();
+      return;
+    }
     var date = (p.date && monthOf(p.date) === m) ? p.date : defaultDateFor(m);
     var tx = {
       id: 'tx_' + uid(),
       type: 'expense',
-      amount: num(p.amount),
+      amount: actual,
       category: state.completeCat,
       memo: p.title,
       date: date,
       impulse: !!state.completeImpulse,
       planId: p.id
     };
-    plans[i] = Object.assign({}, p, { done:true, doneCat: state.completeCat, txId: tx.id });
+    plans[i] = Object.assign({}, p, {
+      done: true,
+      doneCat: state.completeCat,
+      txId: tx.id,
+      doneTxId: tx.id,
+      actualAmount: actual,
+      doneDate: date,
+      skipped: false
+    });
     setPlans(m, plans);
-    var txs = getTxs(m);
+    var txs = getTxs(m).filter(function(t){ return t.planId !== p.id; });
     txs.unshift(tx);
     setTxs(m, txs);
     state.completing = null;
     state.completeImpulse = false;
+    state.completeErr = '';
+    state.completeActual = '';
     render();
     var card = q('.plan[data-id="' + id + '"]');
     if (card){
       card.classList.add('just-stamped');
       setTimeout(function(){ card.classList.remove('just-stamped'); }, 900);
     }
-    toast(won(tx.amount) + ' 지출로 기록하고 일정 완료 처리했어');
+    var diff = num(p.amount) - actual;
+    toast(won(actual) + ' 쓴 걸로 기록했어' + (diff > 0
+      ? ' · ' + won(diff) + ' 아껴서 자유예산으로 돌아왔어'
+      : (diff < 0 ? ' · 예상보다 ' + won(-diff) + ' 더 썼어' : '')));
   }
 
   function uncompletePlan(id){
@@ -2157,10 +2217,40 @@
     var p = plans[i];
     var txs = getTxs(m).filter(function(t){ return t.planId !== p.id; });
     setTxs(m, txs);
-    plans[i] = Object.assign({}, p, { done:false, txId:null, doneCat:null });
+    plans[i] = Object.assign({}, p, {
+      done: false, txId: null, doneTxId: null, doneCat: null, actualAmount: null, doneDate: null, skipped: false
+    });
     setPlans(m, plans);
     render();
     toast('완료를 취소했어 · 다시 묶인 돈으로 계산할게');
+  }
+
+  /* 지출 안 함: 묶여 있던 돈을 자유예산으로 풀어주고, 일정은 기록으로 남긴다 */
+  function skipPlan(id){
+    var m = state.month;
+    var plans = getPlans(m);
+    var i = plans.findIndex(function(p){ return p.id === id; });
+    if (i < 0) return;
+    var p = plans[i];
+    if (p.done) return;
+    var amt = num(p.amount);
+    plans[i] = Object.assign({}, p, { skipped: true, skippedAt: TODAY });
+    setPlans(m, plans);
+    state.completing = null;
+    state.deletingPlan = null;
+    render();
+    toast('묶여 있던 ' + won(amt) + '이 자유예산으로 돌아왔어');
+  }
+
+  function unskipPlan(id){
+    var m = state.month;
+    var plans = getPlans(m);
+    var i = plans.findIndex(function(p){ return p.id === id; });
+    if (i < 0) return;
+    plans[i] = Object.assign({}, plans[i], { skipped: false, skippedAt: null });
+    setPlans(m, plans);
+    render();
+    toast('다시 예정된 일정으로 되돌렸어 · ' + won(num(plans[i].amount)) + ' 묶어둠');
   }
 
   function deletePlan(id){
@@ -2356,6 +2446,8 @@
         var plan = getPlans(state.month).filter(function(p){ return p.id === id; })[0];
         state.completeCat = guessCat(plan ? plan.title : '');
         state.completeImpulse = false;
+        state.completeActual = plan ? (num(plan.amount) > 0 ? String(num(plan.amount)) : '') : '';
+        state.completeErr = '';
         state.deletingPlan = null;
         renderPlans();
         var card = q('.plan[data-id="' + id + '"]');
@@ -2367,6 +2459,8 @@
       if (act === 'complete-cancel'){ state.completing = null; renderPlans(); return; }
       if (act === 'complete-go'){ completePlan(id); return; }
       if (act === 'uncomplete'){ uncompletePlan(id); return; }
+      if (act === 'skip-plan'){ skipPlan(id); return; }
+      if (act === 'unskip-plan'){ unskipPlan(id); return; }
       if (act === 'edit-plan'){ startEditPlan(id); return; }
       if (act === 'del-plan'){
         state.deletingPlan = id; state.completing = null; renderPlans();
@@ -2469,6 +2563,21 @@
       state.ledger.impulse = !state.ledger.impulse;
       renderLedgerForm();
       return;
+    }
+  });
+
+  /* 실제로 쓴 돈: 다시 그려도 입력값이 남도록 state에 담아둔다 */
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    if (!el || el.id !== 'cpAmount') return;
+    var digits = el.value.replace(/[^0-9]/g, '').slice(0, 9);
+    var out = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    if (out !== el.value) el.value = out;
+    state.completeActual = digits;
+    if (state.completeErr){
+      state.completeErr = '';
+      var er = q('#cpErr');
+      if (er) er.textContent = '';
     }
   });
 
