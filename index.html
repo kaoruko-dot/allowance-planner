@@ -29,6 +29,8 @@
     --goal-soft:rgba(91,75,158,.12);
     --red:#BB4128;
     --red-soft:rgba(187,65,40,.10);
+    --fixed:#8A5A2B;
+    --fixed-soft:rgba(138,90,43,.13);
     --shadow:0 1px 0 rgba(23,37,30,.035), 0 10px 26px -22px rgba(23,37,30,.55);
     --r:18px;
   }
@@ -56,6 +58,8 @@
       --goal-soft:rgba(176,162,238,.16);
       --red:#F08566;
       --red-soft:rgba(240,133,102,.14);
+      --fixed:#D9A171;
+      --fixed-soft:rgba(217,161,113,.16);
       --shadow:0 1px 0 rgba(0,0,0,.25), 0 12px 28px -22px rgba(0,0,0,.9);
     }
   }
@@ -212,6 +216,7 @@
   }
   .pbar .pseg{display:block;height:100%;width:0;padding:0;margin:0;border:0;transition:width .45s cubic-bezier(.3,.9,.3,1)}
   .pbar .pseg-spend{background:var(--ink-2)}
+  .pbar .pseg-fixed{background:var(--fixed)}
   .pbar .pseg-plan{background:var(--amber)}
   .pbar .pseg-save{background:var(--save)}
   .pbar .pseg-goal{background:var(--goal)}
@@ -226,6 +231,7 @@
   .pblist .dot.d-allow{background:var(--green-2)}
   .pblist .dot.d-extra{background:var(--green-2);opacity:.45}
   .pblist .dot.d-spend{background:var(--ink-2)}
+  .pblist .dot.d-fixed{background:var(--fixed)}
   .pblist .dot.d-plan{background:var(--amber)}
   .pblist .dot.d-save{background:var(--save)}
   .pblist .dot.d-goal{background:var(--goal)}
@@ -468,6 +474,7 @@
   .catbar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
   .catbar .fill{display:block;height:100%;border-radius:999px;background:var(--green-2);min-width:0;transition:width .4s ease}
   .catbar .impfill{display:block;height:100%;background:var(--red);border-radius:999px 0 0 999px}
+  .catbar .fill.is-fixed{background:var(--fixed)}
   .legend{display:flex;gap:12px;margin-top:12px;font-size:11px;color:var(--ink-3)}
   .legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
 
@@ -590,6 +597,43 @@
   .goalprev .gpause{font-size:9.5px;font-weight:700;color:var(--ink-3);background:var(--surface-3);border-radius:5px;padding:1px 5px;margin-left:3px;vertical-align:1px}
   .goalprev .a{color:var(--goal)}
 
+  /* ---------- 매달 고정지출 (구독 등) ---------- */
+  .card.fixedcard{border-left:4px solid var(--fixed)}
+  .fixedlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .fixed{
+    position:relative;background:var(--surface);border:1px solid var(--line);border-radius:13px;
+    padding:11px 12px;
+  }
+  .fixed.is-skipped{background:var(--surface-2);border-style:dashed}
+  .fixed-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline}
+  .fixed-name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fixed.is-skipped .fixed-name{color:var(--ink-2)}
+  .fixed-amt{
+    font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
+    font-size:13.5px;font-weight:700;white-space:nowrap;color:var(--fixed);
+  }
+  .fixed.is-skipped .fixed-amt{
+    color:var(--ink-3);font-weight:600;
+    text-decoration:line-through;text-decoration-color:var(--line-2);
+  }
+  .fixed-meta{
+    margin-top:5px;font-size:11.5px;color:var(--ink-3);
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  }
+  .fixed-meta .fcat{
+    font-size:10px;font-weight:700;color:var(--ink-2);background:var(--surface-2);
+    border-radius:5px;padding:1px 5px;
+  }
+  .fixed.is-skipped .fixed-meta .fcat{background:var(--surface-3)}
+  .fixed-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .fixed-add{display:block;width:100%;text-align:center;margin-top:9px}
+  .fixedlist .empty{padding:16px 8px}
+  .fixedform{margin-top:10px;padding-top:11px;border-top:1px dashed var(--line)}
+  .fixedform[hidden]{display:none}
+  .fixedform .cp-q{margin:0 0 9px}
+  .fixedform .field{margin-bottom:10px}
+  .fixed .inline-confirm{margin-top:9px}
+
   /* ---------- tabs ---------- */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
@@ -680,6 +724,7 @@
             <div class="pb-sub" id="pbSub"></div>
             <div class="pbar" id="pbar" aria-hidden="true">
               <span class="pseg pseg-spend" id="segSpend"></span>
+              <span class="pseg pseg-fixed" id="segFixed"></span>
               <span class="pseg pseg-plan" id="segPlan"></span>
               <span class="pseg pseg-save" id="segSave"></span>
               <span class="pseg pseg-goal" id="segGoal"></span>
@@ -690,6 +735,7 @@
               <li id="rowCarryLi"><span class="dot d-carry"></span><span class="k">전월 이월</span><span class="v num muted" id="rowCarry">0원</span></li>
               <li id="rowExtraLi"><span class="dot d-extra"></span><span class="k">추가 수입</span><span class="v num" id="rowExtra">0원</span></li>
               <li><span class="dot d-spend"></span><span class="k">실제 지출</span><span class="v num" id="rowSpend">0원</span></li>
+              <li id="rowFixedLi"><span class="dot d-fixed"></span><span class="k">고정 지출</span><span class="v num" id="rowFixed">0원</span></li>
               <li><span class="dot d-plan"></span><span class="k">일정 묶인 돈</span><span class="v num" id="rowPlan">0원</span></li>
               <li id="rowSaveLi"><span class="dot d-save"></span><span class="k" id="rowSaveK">미래 일정 적립</span><span class="v num" id="rowSave">0원</span></li>
               <li id="rowGoalLi"><span class="dot d-goal"></span><span class="k">목표 저축</span><span class="v num" id="rowGoal">0원</span></li>
@@ -924,6 +970,44 @@
               </div>
             </form>
           </div>
+
+          <div class="card fixedcard" id="fixedCard">
+            <h2 class="sec-title">매달 고정지출 <span class="tag" id="fixedTag">0개</span></h2>
+            <p class="hint">구독처럼 매달 나가는 돈을 적어두면 그만큼은 자유예산에서 미리 빼고 계산해. 해지할 때까지 매달 알아서 들어가.</p>
+            <ul class="fixedlist" id="fixedList"></ul>
+            <button type="button" class="mini fixed-add" id="fixedAddBtn" data-act="fixed-add">＋ 고정지출 추가</button>
+            <form class="fixedform" id="fixedForm" novalidate hidden>
+              <p class="cp-q" id="fixedFormTitle">고정지출 추가</p>
+              <div class="field">
+                <label for="fixedTitle">항목 이름</label>
+                <input class="inp" id="fixedTitle" placeholder="유튜브 프리미엄, 스포티파이…" autocomplete="off" maxlength="40">
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="fixedAmount">매달 금액</label>
+                  <div class="amtwrap">
+                    <input class="inp" id="fixedAmount" inputmode="numeric" placeholder="10,900" autocomplete="off">
+                    <span class="unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="fixedDay">결제일 (선택)</label>
+                  <select class="inp" id="fixedDay" aria-label="매달 결제일"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label id="fixedCatLabel">카테고리</label>
+                <div class="catgrid" id="fixedCatChips"></div>
+              </div>
+              <p class="fhint" id="fixedHint" hidden></p>
+              <p class="formerr" id="fixedErr" aria-live="polite"></p>
+              <div style="display:flex;gap:8px;margin-top:4px">
+                <button class="btn" type="submit" id="fixedSubmit" style="flex:1">고정지출 추가</button>
+                <button class="btn ghost" type="button" id="fixedCancel" style="flex:0 0 auto;width:auto;padding:13px 16px">취소</button>
+              </div>
+            </form>
+          </div>
+
         </div>
 
         <div class="col">
@@ -962,6 +1046,7 @@
             <div class="legend" id="catLegend" hidden>
               <span><i style="background:var(--green-2)"></i>일반 지출</span>
               <span><i style="background:var(--red)"></i>충동소비</span>
+              <span id="catLegendFixed" hidden><i style="background:var(--fixed)"></i>고정 지출</span>
             </div>
           </div>
           <div class="report" id="habitReport"></div>
@@ -1053,7 +1138,7 @@
 
   /* ---------- constants ---------- */
   var DEF_ALLOWANCE = 100000;
-  var EXPENSE_CATS = ['간식·카페','식비','교통','문구·학습','취미·게임','패션·뷰티','친구·선물','기타'];
+  var EXPENSE_CATS = ['간식·카페','식비','교통','문구·학습','취미·게임','구독','패션·뷰티','친구·선물','기타'];
   var INCOME_CATS  = ['추가수입','용돈','심부름·알바','중고판매','기타'];
   var WD_LABEL = ['일','월','화','수','목','금','토'];
   var KEYS = {
@@ -1063,7 +1148,8 @@
     cfg: function(m){ return 'ap_cfg_' + m; },
     plans: function(m){ return 'ap_plans_' + m; },
     txs: function(m){ return 'ap_txs_' + m; },
-    goals: 'ap_goals'
+    goals: 'ap_goals',
+    fixed: 'ap_fixed'
   };
 
   function pad(n){ return String(n).padStart(2,'0'); }
@@ -1091,7 +1177,12 @@
     depositingGoal: null,
     goalDeposit: '',
     goalErr: '',
-    goalMonth: null
+    goalMonth: null,
+    fixedFormOpen: false,
+    editingFixed: null,
+    endingFixed: null,
+    fixedCat: '구독',
+    fixedErr: ''
   };
 
   /* ---------- utils ---------- */
@@ -1209,6 +1300,84 @@
   function setPlans(m, arr){ lsSet(KEYS.plans(m), arr); }
   function setTxs(m, arr){ lsSet(KEYS.txs(m), arr); }
 
+  /* ---------- 매달 고정지출 (구독 등) ----------
+     한 칸(ap_fixed)에 모아 두고, 달마다 startMonth ~ endMonth 사이면 알아서 들어간다.
+     그 달만 빼고 싶으면 skippedMonths['YYYY-MM'] = true 로 둔다. */
+  var FIXED_DEFAULT_CAT = '구독';
+  function fixedCatList(){
+    return EXPENSE_CATS.indexOf(FIXED_DEFAULT_CAT) >= 0 ? EXPENSE_CATS : EXPENSE_CATS.concat([FIXED_DEFAULT_CAT]);
+  }
+  function fixedMonth(v){ return /^\d{4}-\d{2}$/.test(String(v == null ? '' : v)) ? String(v) : ''; }
+  function normalizeFixed(f){
+    if (!f || typeof f !== 'object') return null;
+    var id = String(f.id == null ? '' : f.id);
+    if (!id) return null;
+    var title = String(f.title == null ? '' : f.title).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!title) return null;
+    var amount = Math.round(num(f.amount));
+    if (!(amount > 0)) return null;
+    var day = Math.round(num(f.day));
+    if (!(day >= 1 && day <= 31)) day = 0;
+    var cat = String(f.category == null ? '' : f.category).trim() || FIXED_DEFAULT_CAT;
+    var start = fixedMonth(f.startMonth) || THIS_MONTH;
+    var end = fixedMonth(f.endMonth);
+    var skip = {};
+    var raw = (f.skippedMonths && typeof f.skippedMonths === 'object') ? f.skippedMonths : {};
+    Object.keys(raw).forEach(function(k){
+      if (fixedMonth(k) && raw[k]) skip[k] = true;
+    });
+    return {
+      id: id, title: title, amount: amount, day: day, category: cat,
+      startMonth: start, endMonth: end, skippedMonths: skip
+    };
+  }
+  function getFixed(){
+    var a = lsJSON(KEYS.fixed, []);
+    if (!Array.isArray(a)) return [];
+    return a.map(normalizeFixed).filter(function(f){ return !!f; });
+  }
+  function setFixed(arr){
+    var list = (arr || []).map(normalizeFixed).filter(function(f){ return !!f; });
+    if (list.length) lsSet(KEYS.fixed, list);
+    else lsDel(KEYS.fixed);
+  }
+  /* 이 달에 실제로 빠져나가는 고정지출인지 */
+  function fixedActiveIn(f, m){
+    if (!f) return false;
+    if (m < f.startMonth) return false;
+    if (f.endMonth && m > f.endMonth) return false;
+    return !(f.skippedMonths && f.skippedMonths[m]);
+  }
+  /* 이 달 화면에 보여줄 것: 아직 시작 전이거나 이미 끝난 건 빼고 */
+  function fixedForMonth(m){
+    return getFixed().filter(function(f){
+      if (m < f.startMonth) return false;
+      if (f.endMonth && m > f.endMonth) return false;
+      return true;
+    }).map(function(f){
+      return { item: f, active: fixedActiveIn(f, m), skipped: !!(f.skippedMonths && f.skippedMonths[m]) };
+    });
+  }
+  function fixedSpendFor(m){
+    var total = 0;
+    getFixed().forEach(function(f){ if (fixedActiveIn(f, m)) total += num(f.amount); });
+    return total;
+  }
+  function fixedByCatFor(m){
+    var out = {};
+    getFixed().forEach(function(f){
+      if (!fixedActiveIn(f, m)) return;
+      var c = f.category || FIXED_DEFAULT_CAT;
+      if (!out[c]) out[c] = { total: 0, items: [] };
+      out[c].total += num(f.amount);
+      out[c].items.push(f.title);
+    });
+    return out;
+  }
+  function fixedDayText(f){
+    return f.day ? '매월 ' + f.day + '일' : '결제일 미정';
+  }
+
   function safetyBuffer(){
     var raw = lsGet(KEYS.buf, null);
     if (raw == null || raw === '') return 20000;
@@ -1251,6 +1420,10 @@
           if (num(g.deposits[k]) > 0) note(k, true);
         });
       });
+    } catch(e){}
+    /* 고정지출을 넣은 달도 기록이 있는 달이다 (그 달부터 이월을 따져야 한다) */
+    try {
+      getFixed().forEach(function(f){ note(f.startMonth, true); });
     } catch(e){}
     return found;
   }
@@ -1296,7 +1469,12 @@
       if (t.type === 'income'){ extra += a; }
       else spend += a;
     });
-    return { allowance: allowance, extra: extra, spend: spend, net: allowance + extra - spend };
+    /* 구독처럼 매달 빠져나가는 돈도 그 달의 지출로 쳐서 이월·미래 적립에 반영한다 */
+    var fixedSpend = fixedSpendFor(m);
+    return {
+      allowance: allowance, extra: extra, spend: spend, fixedSpend: fixedSpend,
+      net: allowance + extra - spend - fixedSpend
+    };
   }
 
   /* Backward cashflow: how much must be carried out of `base` so that every
@@ -1390,11 +1568,12 @@
       else { bound += num(p.amount); planCount++; }
     });
 
+    var fixedSpend = fixedSpendFor(m);
     var carry = carryInto(m);
     var budget = allowance + extraIncome + carry;
     var fut = futureAnalysis(m);
     var goal = goalReserveFor(m);
-    var free = budget - spend - bound - fut.need1 - goal.total;
+    var free = budget - spend - fixedSpend - bound - fut.need1 - goal.total;
 
     return {
       month: m,
@@ -1404,6 +1583,8 @@
       carry: carry,
       budget: budget,
       spend: spend,
+      fixedSpend: fixedSpend,
+      fixedByCat: fixedByCatFor(m),
       bound: bound,
       save: fut.need1,
       fut: fut,
@@ -1941,6 +2122,7 @@
     renderGoals();
     renderLedgerForm();
     renderLedger();
+    renderFixed();
     renderHabits();
   }
 
@@ -1961,33 +2143,40 @@
     if (free < 0){
       if (s.save > 0){
         sub = '미래 일정에 ' + won(s.save) + '을 모아야 해서 ' + won(Math.abs(free)) + '이 모자라. 지출을 줄이거나 일정을 조정해보자.';
-      } else if (s.goal > 0 && s.spend === 0 && s.bound === 0){
+      } else if (s.goal > 0 && s.spend === 0 && s.fixedSpend === 0 && s.bound === 0){
         sub = '목표 저축으로 ' + won(s.goal) + '을 빼면 예산보다 ' + won(Math.abs(free)) + '이 모자라. 목표 달을 늦추거나 넣는 돈을 줄여보자.';
-      } else if (s.spend === 0 && s.bound > 0){
+      } else if (s.spend === 0 && s.fixedSpend === 0 && s.bound > 0){
         sub = '이 달 일정에 ' + won(s.bound) + '이 묶여 있어 용돈보다 ' + won(Math.abs(free)) + ' 많아. 앞 달에서 그만큼 모아 넘기면 소화할 수 있어.';
       } else if (s.goal > 0){
-        sub = '지출 ' + won(s.spend) + (s.bound > 0 ? ', 일정 ' + won(s.bound) : '') + ', 목표 저축 ' + won(s.goal) +
+        sub = '지출 ' + won(s.spend) + (s.fixedSpend > 0 ? ' + 고정 ' + won(s.fixedSpend) : '') +
+          (s.bound > 0 ? ', 일정 ' + won(s.bound) : '') + ', 목표 저축 ' + won(s.goal) +
           '까지 하면 예산보다 ' + won(Math.abs(free)) + ' 더 써. 지출이나 목표를 조정해보자.';
       } else {
         sub = '예산보다 ' + won(Math.abs(free)) + ' 더 썼어. 일정을 줄이거나 지출을 조정해보자.';
       }
-    } else if (s.spend === 0 && s.bound === 0 && s.save === 0 && s.goal === 0){
+    } else if (s.spend === 0 && s.fixedSpend === 0 && s.bound === 0 && s.save === 0 && s.goal === 0){
       sub = '아직 쓴 돈이 없어. 이번 달은 전액 그대로 있어.';
     } else if (s.save > 0 || s.goal > 0){
       var bits = [];
       if (s.spend > 0) bits.push('지출 ' + won(s.spend));
+      if (s.fixedSpend > 0) bits.push('고정 지출 ' + won(s.fixedSpend));
       if (s.bound > 0) bits.push('일정 ' + won(s.bound));
       if (s.save > 0) bits.push('미래 일정 적립 ' + won(s.save));
       if (s.goal > 0) bits.push('목표 저축 ' + won(s.goal));
       sub = '예산 ' + won(s.budget) + '에서 ' + bits.join(', ') + '을 빼고 남은 돈이야.';
     } else {
-      sub = '예산 ' + won(s.budget) + '에서 ' + won(s.spend + s.bound) + '을 뺀 금액이야.';
+      var outs = [];
+      if (s.spend > 0) outs.push('지출 ' + won(s.spend));
+      if (s.fixedSpend > 0) outs.push('고정 지출 ' + won(s.fixedSpend));
+      if (s.bound > 0) outs.push('일정 ' + won(s.bound));
+      sub = '예산 ' + won(s.budget) + '에서 ' + outs.join(', ') + '을 뺀 금액이야.';
     }
     q('#pbSub').textContent = sub;
 
-    var used = s.spend + s.bound + s.save + s.goal;
+    var used = s.spend + s.fixedSpend + s.bound + s.save + s.goal;
     var denom = Math.max(s.budget, used, 1);
     var wSpend = s.spend / denom * 100;
+    var wFixed = s.fixedSpend / denom * 100;
     var wPlan = s.bound / denom * 100;
     var wSave = s.save / denom * 100;
     var wGoal = s.goal / denom * 100;
@@ -1995,6 +2184,8 @@
     if (used > s.budget) wFree = 0;
     var segS = q('#segSpend'), segP = q('#segPlan'), segSv = q('#segSave'), segG = q('#segGoal'), segF = q('#segFree');
     segS.style.width = wSpend.toFixed(2) + '%';
+    var segFx = q('#segFixed');
+    if (segFx) segFx.style.width = wFixed.toFixed(2) + '%';
     segP.style.width = wPlan.toFixed(2) + '%';
     segSv.style.width = wSave.toFixed(2) + '%';
     if (segG) segG.style.width = wGoal.toFixed(2) + '%';
@@ -2019,6 +2210,11 @@
     q('#rowExtra').classList.toggle('muted', s.extraIncome === 0);
     q('#rowSpend').textContent = (s.spend > 0 ? '−' : '') + won(s.spend);
     q('#rowSpend').classList.toggle('muted', s.spend === 0);
+    var rowFixed = q('#rowFixed');
+    if (rowFixed){
+      rowFixed.textContent = (s.fixedSpend > 0 ? '−' : '') + won(s.fixedSpend);
+      rowFixed.classList.toggle('muted', s.fixedSpend === 0);
+    }
     q('#rowPlan').textContent = (s.bound > 0 ? '−' : '') + won(s.bound);
     q('#rowPlan').classList.toggle('muted', s.bound === 0);
     var rowSave = q('#rowSave');
@@ -2039,8 +2235,8 @@
     var dp = dailyPlan(state.month, free);
     var dailyK = q('#dailyK'), dailyV = q('#dailyV'), dailyTail = q('#dailyTail');
     if (free < 0 && dp.mode !== 'past'){
-      var planOnly = (s.save === 0 && s.spend === 0 && s.bound > 0);
-      var goalOnly = (s.save === 0 && s.spend === 0 && s.bound === 0 && s.goal > 0);
+      var planOnly = (s.save === 0 && s.spend === 0 && s.fixedSpend === 0 && s.bound > 0);
+      var goalOnly = (s.save === 0 && s.spend === 0 && s.fixedSpend === 0 && s.bound === 0 && s.goal > 0);
       dailyK.textContent = s.save > 0 ? '이번 달 모자란 돈'
         : (planOnly ? '일정 때문에 모자란 돈' : (goalOnly ? '목표 저축 때문에 모자란 돈' : '예산 초과'));
       dailyV.textContent = won(Math.abs(free));
@@ -2067,7 +2263,7 @@
 
     // home stats
     var stats = [
-      { k:'이번 달 지출', v: won(s.spend), cls: s.spend > 0 ? '' : '' },
+      { k:'이번 달 지출', v: won(s.spend + s.fixedSpend), cls: (s.spend + s.fixedSpend) > 0 ? '' : '' },
       { k:'충동소비', v: (s.impCount > 0 ? s.impCount + '회 ' : '') + won(s.impAmt), cls: s.impCount > 0 ? 'red' : '' },
       { k:'남은 일정', v: s.planCount + '건', cls: s.planCount > 0 ? 'green' : '' }
     ];
@@ -2436,19 +2632,22 @@
 
   function renderHabits(){
     var s = summary(state.month);
-    var hasData = s.expenseCount > 0;
+    var totalOut = s.spend + s.fixedSpend;
+    var hasData = s.expenseCount > 0 || s.fixedSpend > 0;
     var ratio = s.spend > 0 ? (s.impAmt / s.spend * 100) : 0;
 
     /* stats card */
-    var rate = s.budget > 0 ? (s.spend / s.budget * 100) : 0;
+    var rate = s.budget > 0 ? (totalOut / s.budget * 100) : 0;
     var statsHtml = '<h2 class="sec-title">이번 달 요약</h2>' +
       '<div class="bigrow"><div><div class="bl">쓴 돈</div>' +
-        '<div class="bv' + (s.spend > s.budget ? ' red' : '') + '">' + fmt(s.spend) + '원</div></div>' +
+        '<div class="bv' + (totalOut > s.budget ? ' red' : '') + '">' + fmt(totalOut) + '원</div></div>' +
         '<div style="text-align:right"><div class="bl">예산 대비</div>' +
         '<div class="bv' + (rate > 100 ? ' red' : ' green') + '" style="font-size:19px">' + rate.toFixed(1) + '%</div></div></div>' +
       '<div class="divider"></div>' +
       '<div class="kv"><span class="k">이번 달 예산</span><span class="v">' + won(s.budget) + '</span></div>' +
       (s.carry !== 0 ? '<div class="kv"><span class="k">전월 이월</span><span class="v">' + (s.carry > 0 ? '+' : '−') + won(Math.abs(s.carry)) + '</span></div>' : '') +
+      '<div class="kv"><span class="k">변동 지출</span><span class="v">' + won(s.spend) + '</span></div>' +
+      (s.fixedSpend > 0 ? '<div class="kv"><span class="k">고정 지출 (구독 등)</span><span class="v">' + won(s.fixedSpend) + '</span></div>' : '') +
       '<div class="kv"><span class="k">일정에 묶인 돈</span><span class="v">' + won(s.bound) + '</span></div>' +
       (s.save > 0 ? '<div class="kv"><span class="k">미래 일정 대비 적립</span><span class="v">' + won(s.save) + '</span></div>' : '') +
       (s.goal > 0 ? '<div class="kv"><span class="k">목표 저축</span><span class="v">' + won(s.goal) + '</span></div>' : '') +
@@ -2464,7 +2663,12 @@
     var catChart = q('#catChart');
     var cats = Object.keys(s.byCat).map(function(k){
       return { name:k, total:s.byCat[k].total, impulse:s.byCat[k].impulse };
-    }).sort(function(a,b){ return b.total - a.total; });
+    });
+    /* 구독 같은 고정지출도 같은 카테고리에 합쳐서, 비중이 100%로 딱 맞게 보여준다 */
+    Object.keys(s.fixedByCat || {}).forEach(function(k){
+      cats.push({ name:k, total:s.fixedByCat[k].total, impulse:0, fixed:true });
+    });
+    cats.sort(function(a,b){ return b.total - a.total; });
 
     if (!cats.length){
       catTag.textContent = '';
@@ -2473,18 +2677,21 @@
     } else {
       catTag.textContent = cats.length + '곳';
       var maxCat = Math.max.apply(null, cats.map(function(c){ return c.total; })) || 1;
+      var catBase = s.spend + s.fixedSpend;
       catChart.innerHTML = cats.map(function(c){
         var w = Math.max(2, c.total / maxCat * 100);
-        var impW = c.total > 0 ? (c.impulse / c.total * 100) : 0;
-        var pct = s.spend > 0 ? (c.total / s.spend * 100) : 0;
-        return '<div class="catrow">' +
-          '<div class="catlabel"><span class="n">' + esc(c.name) + '</span>' +
+        var impW = (c.total > 0 && c.impulse > 0) ? (c.impulse / c.total * 100) : 0;
+        var pct = catBase > 0 ? (c.total / catBase * 100) : 0;
+        return '<div class="catrow' + (c.fixed ? ' is-fixed' : '') + '">' +
+          '<div class="catlabel"><span class="n">' + esc(c.name) + (c.fixed ? ' <span class="p">고정</span>' : '') + '</span>' +
           '<span class="a">' + fmt(c.total) + '원<span class="p">' + pct.toFixed(0) + '%</span></span></div>' +
-          '<div class="catbar"><span class="fill" style="width:' + w.toFixed(1) + '%">' +
+          '<div class="catbar"><span class="fill' + (c.fixed ? ' is-fixed' : '') + '" style="width:' + w.toFixed(1) + '%">' +
             (impW > 0 ? '<span class="impfill" style="width:' + impW.toFixed(1) + '%"></span>' : '') +
           '</span></div></div>';
       }).join('');
-      q('#catLegend').hidden = s.impAmt <= 0;
+      q('#catLegend').hidden = !(s.impAmt > 0 || s.fixedSpend > 0);
+      var lgFixed = q('#catLegendFixed');
+      if (lgFixed) lgFixed.hidden = !(s.fixedSpend > 0);
     }
 
     /* weekday chart */
@@ -2567,25 +2774,40 @@
   function buildReport(s, cats, ratio){
     var out = [];
     var dp = dailyPlan(state.month, s.free);
-    var rate = s.budget > 0 ? s.spend / s.budget * 100 : 0;
+    var totalOut = s.spend + s.fixedSpend;
+    var rate = s.budget > 0 ? totalOut / s.budget * 100 : 0;
 
     /* 1. spending vs allowance */
-    if (s.spend === 0){
+    if (totalOut === 0){
       out.push({ ic:'·', tone:'good', text:'아직 지출 기록이 없어. 일정에 <b>' + won(s.bound) + '</b>이 묶여 있고, 자유 예산은 그대로 남아 있어.' });
     } else {
-      var t = '예산 <b>' + won(s.budget) + '</b> 중 <b>' + won(s.spend) + '</b>을 썼어 (' + rate.toFixed(1) + '%)';
+      var t = '예산 <b>' + won(s.budget) + '</b> 중 <b>' + won(totalOut) + '</b>을 썼어 (' + rate.toFixed(1) + '%)';
       if (s.free < 0) t += '. 이미 예산을 <b>' + won(Math.abs(s.free)) + '</b> 넘었어.';
       else if (s.bound > 0) t += '. 일정에 묶인 돈까지 빼면 지금 자유 예산은 <b>' + won(s.free) + '</b>.';
       else t += '. 지금 자유롭게 쓸 수 있는 돈은 <b>' + won(s.free) + '</b>.';
       out.push({ ic:'·', tone: s.free < 0 ? 'warn' : '', text: t });
     }
 
-    /* 1-1. money set aside for future months */
+    /* 1-1. recurring fixed expenses */
+    if (s.fixedSpend > 0){
+      var fnames = [], fcount = 0;
+      Object.keys(s.fixedByCat || {}).forEach(function(k){
+        (s.fixedByCat[k].items || []).forEach(function(t){
+          fcount++;
+          if (fnames.length < 3) fnames.push(t);
+        });
+      });
+      out.push({ ic:'↻', text:'구독처럼 매달 나가는 <b>고정지출</b>로 <b>' + won(s.fixedSpend) + '</b>이 빠져나가' +
+        (fnames.length ? ' (' + esc(fnames.join(', ')) + (fcount > fnames.length ? ' 등 ' + fcount + '개' : '') + ')' : '') +
+        '. 해지하기 전까지 매달 자동으로 나가는 돈이라, 자유예산에서 미리 빼고 계산했어.' });
+    }
+
+    /* 1-2. money set aside for future months */
     if (s.save > 0){
       out.push({ ic:'·', text:'몇 달 뒤 일정(<b>' + esc(s.fut.lastTitle) + '</b>까지 ' + won(s.fut.planTotal) + ')에 대비해 이번 달에 <b>' + won(s.save) + '</b>을 따로 뺐어. 이걸 그대로 모으면 일정이 있는 달마다 여윳돈 ' + won(s.fut.buffer) + '이 남아.' });
     }
 
-    /* 1-2. savings goals */
+    /* 1-3. savings goals */
     if (s.goal > 0){
       var gnames = (s.goalPlans || []).filter(function(g){ return g.reserve > 0; })
         .map(function(g){ return g.name; }).slice(0, 2).join(', ');
@@ -2595,8 +2817,10 @@
     /* 2. top category */
     if (cats.length){
       var top = cats[0];
-      var topPct = s.spend > 0 ? top.total / s.spend * 100 : 0;
-      out.push({ ic:'·', text:'제일 많이 쓴 곳은 <b>' + esc(top.name) + '</b> — ' + won(top.total) + ', 지출의 ' + topPct.toFixed(0) + '%야.' + shortComment(top.name) });
+      var topBase = s.spend + s.fixedSpend;
+      var topPct = topBase > 0 ? top.total / topBase * 100 : 0;
+      out.push({ ic:'·', text:'제일 많이 쓴 곳은 <b>' + esc(top.name) + '</b> — ' + won(top.total) + ', 쓴 돈의 ' + topPct.toFixed(0) + '%야.' +
+        (top.fixed ? ' 구독처럼 매달 나가는 돈이라 고정지출로 잡아뒀어.' : shortComment(top.name)) });
     }
 
     /* 3. impulse */
@@ -2661,6 +2885,214 @@
     return '평일에 많이 썼어. 학교 다니는 날 간식·교통이 늘었을 수 있어.';
   }
 
+  /* ---------- actions: fixed expenses (구독 등) ---------- */
+  function fixedFormValues(){
+    var day = Math.round(num(q('#fixedDay').value));
+    if (!(day >= 1 && day <= 31)) day = 0;
+    return {
+      title: String(q('#fixedTitle').value || '').replace(/\s+/g, ' ').trim(),
+      amount: num(q('#fixedAmount').value),
+      day: day,
+      category: state.fixedCat || FIXED_DEFAULT_CAT
+    };
+  }
+  function renderFixedDaySelect(){
+    var sel = q('#fixedDay');
+    if (!sel || sel.dataset.bound === '1') return;
+    var opts = ['<option value="">결제일 모름</option>'];
+    for (var d = 1; d <= 31; d++) opts.push('<option value="' + d + '">매월 ' + d + '일</option>');
+    sel.innerHTML = opts.join('');
+    sel.dataset.bound = '1';
+  }
+  function resetFixedDraft(){
+    state.fixedFormOpen = false;
+    state.editingFixed = null;
+    state.endingFixed = null;
+    state.fixedErr = '';
+    state.fixedCat = FIXED_DEFAULT_CAT;
+    var form = q('#fixedForm');
+    if (form) form.reset();
+    var el = q('#fixedErr');
+    if (el) el.textContent = '';
+  }
+  function openFixedForm(id){
+    var f = id ? getFixed().filter(function(x){ return x.id === id; })[0] : null;
+    state.fixedFormOpen = true;
+    state.endingFixed = null;
+    state.fixedErr = '';
+    state.fixedCat = f ? (f.category || FIXED_DEFAULT_CAT) : FIXED_DEFAULT_CAT;
+    state.editingFixed = f ? f.id : null;
+    renderFixedDaySelect();
+    var form = q('#fixedForm');
+    if (form) form.reset();
+    q('#fixedTitle').value = f ? f.title : '';
+    q('#fixedAmount').value = (f && f.amount > 0) ? fmt(f.amount) : '';
+    q('#fixedDay').value = (f && f.day) ? String(f.day) : '';
+    q('#fixedErr').textContent = '';
+    var hint = q('#fixedHint');
+    if (hint){
+      hint.hidden = !f;
+      hint.innerHTML = f ? '<b>' + esc(monthTitle(f.startMonth)) + '</b>부터 매달 들어가고 있어. 금액이 바뀌었으면 여기서 고쳐줘.' : '';
+    }
+    renderFixed();
+    var el = q('#fixedTitle');
+    if (el) setTimeout(function(){ el.focus(); el.scrollIntoView({ block:'center', behavior:'smooth' }); }, 40);
+  }
+  function closeFixedForm(){
+    resetFixedDraft();
+    renderFixed();
+    toast('고정지출 입력을 닫았어');
+  }
+  function submitFixed(e){
+    e.preventDefault();
+    var v = fixedFormValues();
+    var err = q('#fixedErr');
+    if (!v.title){ err.textContent = '무엇을 내는지 적어줘.'; q('#fixedTitle').focus(); return; }
+    if (!(v.amount > 0)){ err.textContent = '매달 나가는 금액을 입력해줘.'; q('#fixedAmount').focus(); return; }
+    err.textContent = '';
+    var list = getFixed();
+    if (state.editingFixed){
+      var i = list.findIndex(function(f){ return f.id === state.editingFixed; });
+      if (i < 0){ resetFixedDraft(); render(); return; }
+      list[i] = Object.assign({}, list[i], {
+        title: v.title, amount: Math.round(v.amount), day: v.day, category: v.category
+      });
+      setFixed(list);
+      resetFixedDraft();
+      render();
+      toast(v.title + ' 고정지출을 고쳤어 · 매달 ' + won(v.amount));
+      return;
+    }
+    var item = {
+      id: 'fx_' + uid(), title: v.title, amount: Math.round(v.amount), day: v.day,
+      category: v.category, startMonth: state.month, endMonth: '', skippedMonths: {}
+    };
+    list.push(item);
+    setFixed(list);
+    resetFixedDraft();
+    render();
+    toast(v.title + ' ' + won(v.amount) + '을 고정지출로 넣었어 · ' + monthTitle(state.month) + '부터 매달');
+  }
+  function toggleFixedSkip(id){
+    var m = state.month;
+    var list = getFixed();
+    var i = list.findIndex(function(f){ return f.id === id; });
+    if (i < 0) return;
+    var f = list[i];
+    f.skippedMonths = f.skippedMonths || {};
+    var was = !!f.skippedMonths[m];
+    if (was) delete f.skippedMonths[m];
+    else f.skippedMonths[m] = true;
+    list[i] = f;
+    setFixed(list);
+    state.endingFixed = null;
+    render();
+    toast(was
+      ? monthTitle(m) + '에 다시 넣었어 · ' + won(f.amount) + '이 고정지출로 돌아와'
+      : monthTitle(m) + '만 빼뒀어 · ' + won(f.amount) + '이 자유예산으로 돌아와');
+  }
+  function endFixed(id){
+    var m = state.month;
+    var list = getFixed();
+    var i = list.findIndex(function(f){ return f.id === id; });
+    if (i < 0) return;
+    var f = list[i];
+    var prev = addMonths(m, -1);
+    if (prev < f.startMonth){
+      /* 이번에 시작한 걸 이번에 끝내면 남는 달이 없어서 지우는 것과 같다 */
+      setFixed(list.filter(function(x){ return x.id !== id; }));
+      state.endingFixed = null;
+      render();
+      toast(f.title + '을 지웠어 · 이 달 계산에서도 빠졌어');
+      return;
+    }
+    list[i] = Object.assign({}, f, { endMonth: prev });
+    setFixed(list);
+    state.endingFixed = null;
+    state.editingFixed = null;
+    render();
+    toast(f.title + '을 ' + monthTitle(prev) + '까지로 끝냈어 · 지난 달 기록은 그대로야');
+  }
+  function deleteFixed(id){
+    var list = getFixed();
+    var f = list.filter(function(x){ return x.id === id; })[0];
+    if (!f) return;
+    setFixed(list.filter(function(x){ return x.id !== id; }));
+    state.endingFixed = null;
+    state.editingFixed = null;
+    state.fixedFormOpen = false;
+    render();
+    toast(f.title + '을 완전히 지웠어' + (f.startMonth < state.month ? ' · 지난 달 계산에서도 빠졌어' : ''));
+  }
+  function renderFixed(){
+    var m = state.month;
+    var rows = fixedForMonth(m);
+    var activeSum = 0, activeCount = 0;
+    rows.forEach(function(r){
+      if (r.active){ activeSum += num(r.item.amount); activeCount++; }
+    });
+    var tag = q('#fixedTag');
+    if (tag) tag.textContent = rows.length
+      ? rows.length + '개 · ' + won(activeSum) + (rows.length > activeCount ? ' · 이번 달 ' + (rows.length - activeCount) + '개 빠짐' : '')
+      : '0개';
+
+    var form = q('#fixedForm');
+    if (form) form.hidden = !state.fixedFormOpen;
+    var addBtn = q('#fixedAddBtn');
+    if (addBtn) addBtn.hidden = !!state.fixedFormOpen;
+    var formTitle = q('#fixedFormTitle');
+    if (formTitle) formTitle.textContent = state.editingFixed ? '고정지출 수정' : '고정지출 추가';
+    var submitBtn = q('#fixedSubmit');
+    if (submitBtn) submitBtn.textContent = state.editingFixed ? '수정 저장' : '고정지출 추가';
+
+    renderFixedDaySelect();
+    var chips = q('#fixedCatChips');
+    if (chips){
+      chips.innerHTML = fixedCatList().map(function(c){
+        return '<button type="button" class="catbtn' + (state.fixedCat === c ? ' on' : '') +
+          '" data-act="fixed-cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('');
+    }
+
+    var list = q('#fixedList');
+    if (!list) return;
+    if (!rows.length){
+      list.innerHTML = '<li class="empty"><span class="big">↻</span>아직 고정지출이 없어.<br>구독이나 정기 결제를 적어두면<br>매달 알아서 빼고 계산해줄게.</li>';
+      return;
+    }
+    list.innerHTML = rows.map(function(r){
+      var f = r.item, id = esc(f.id);
+      var ending = state.endingFixed === f.id;
+      var h = '<li class="fixed' + (r.skipped ? ' is-skipped' : '') + '" data-id="' + id + '">' +
+        '<div class="fixed-top">' +
+          '<span class="fixed-name">' + esc(f.title) + '</span>' +
+          '<span class="fixed-amt">' + (r.active ? '−' : '') + won(f.amount) + '</span>' +
+        '</div>' +
+        '<div class="fixed-meta">' +
+          '<span class="fcat">' + esc(f.category || FIXED_DEFAULT_CAT) + '</span>' +
+          '<span>' + esc(fixedDayText(f)) + ' · ' + (r.skipped ? '이번 달은 뺌' : '이번 달 자유예산에서 빠짐') +
+            (f.startMonth === m ? '' : ' · ' + esc(monthTitle(f.startMonth)) + '부터') + '</span>' +
+        '</div>';
+      if (ending){
+        h += '<div class="inline-confirm">' +
+          '<p>' + esc(f.title) + '을 이번 달부터 끝낼까? 지난 달 기록은 그대로 두고 ' + esc(monthTitle(m)) + '부터 계산에서 빼.</p>' +
+          '<div class="ic-actions">' +
+            '<button class="mini danger" data-act="fixed-end-yes" data-id="' + id + '">이번 달부터 끝내기</button>' +
+            '<button class="mini danger" data-act="fixed-del-yes" data-id="' + id + '">완전 삭제</button>' +
+            '<button class="mini" data-act="fixed-end-no">취소</button>' +
+          '</div></div>';
+      } else {
+        h += '<div class="fixed-actions">' +
+          '<button class="mini" data-act="fixed-skip" data-id="' + id + '">' + (r.skipped ? '다시 넣기' : '이번 달만 빼기') + '</button>' +
+          '<button class="mini" data-act="fixed-edit" data-id="' + id + '">수정</button>' +
+          '<button class="mini danger" data-act="fixed-end" data-id="' + id + '">해지</button>' +
+          '</div>';
+      }
+      h += '</li>';
+      return h;
+    }).join('');
+  }
+
   /* ---------- actions: month & tabs ---------- */
   function shiftMonth(delta){
     var p = state.month.split('-').map(Number);
@@ -2674,6 +3106,7 @@
     state.editingTx = null;
     state.resetConfirm = false;
     resetGoalDraft();
+    resetFixedDraft();
     q('#planForm').reset();
     q('#planErr').textContent = '';
     q('#txErr').textContent = '';
@@ -2719,6 +3152,11 @@
     lsDel(KEYS.plans(state.month));
     lsDel(KEYS.txs(state.month));
     lsDel(KEYS.cfg(state.month));
+    var fixedList = getFixed(), fixedTouched = false;
+    fixedList.forEach(function(f){
+      if (f.skippedMonths && f.skippedMonths[state.month]){ delete f.skippedMonths[state.month]; fixedTouched = true; }
+    });
+    if (fixedTouched) setFixed(fixedList);
     state.resetConfirm = false;
     state.editingTx = null;
     state.deletingTx = null;
@@ -3132,6 +3570,14 @@
       if (act === 'edit-tx'){ startEditTx(id); return; }
       if (act === 'reset-yes'){ resetMonth(); return; }
       if (act === 'reset-no'){ state.resetConfirm = false; renderHome(); return; }
+      if (act === 'fixed-add'){ openFixedForm(null); return; }
+      if (act === 'fixed-edit'){ openFixedForm(id); return; }
+      if (act === 'fixed-cat'){ state.fixedCat = t.dataset.cat; renderFixed(); return; }
+      if (act === 'fixed-skip'){ toggleFixedSkip(id); return; }
+      if (act === 'fixed-end'){ state.endingFixed = id; state.editingFixed = null; state.fixedFormOpen = false; renderFixed(); return; }
+      if (act === 'fixed-end-no'){ state.endingFixed = null; renderFixed(); return; }
+      if (act === 'fixed-end-yes'){ endFixed(id); return; }
+      if (act === 'fixed-del-yes'){ deleteFixed(id); return; }
       if (act === 'goal-edit'){ startEditGoal(id); return; }
       if (act === 'goal-del'){ state.deletingGoal = id; state.depositingGoal = null; renderGoals(); return; }
       if (act === 'goal-del-no'){ state.deletingGoal = null; renderGoals(); return; }
@@ -3247,6 +3693,7 @@
     }
     if (e.target.closest('#txCancel')){ cancelTxEdit(); return; }
     if (e.target.closest('#goalCancel')){ cancelGoalEdit(); return; }
+    if (e.target.closest('#fixedCancel')){ closeFixedForm(); return; }
     if (e.target.closest('#impToggle')){
       state.ledger.impulse = !state.ledger.impulse;
       renderLedgerForm();
@@ -3296,10 +3743,12 @@
   bindAmount(q('#bufInput'));
   bindAmount(q('#goalAmount'));
   bindAmount(q('#goalInitial'));
+  bindAmount(q('#fixedAmount'));
 
   q('#planForm').addEventListener('submit', submitPlan);
   q('#txForm').addEventListener('submit', submitTx);
   q('#goalForm').addEventListener('submit', submitGoal);
+  q('#fixedForm').addEventListener('submit', submitFixed);
   q('#goalAmount').addEventListener('input', renderGoalHint);
   q('#goalInitial').addEventListener('input', renderGoalHint);
   q('#allowInput').addEventListener('keydown', function(e){
@@ -3356,7 +3805,7 @@
   };
   var ID_DOMAIN = 'allowance.app';
   var MONTH_RE = /^\d{4}-\d{2}$/;
-  var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_';
+  var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_', P_FIXED = 'ap_fixed';
   /* 사고 싶은 것 저축 목표는 달에 매이지 않아서 ap_goals 한 칸에 모아 둔다 */
 
   var sync = {
@@ -3390,7 +3839,7 @@
 
   /* --- local <-> payload --- */
   function collectLocal(){
-    var out = { configs: {}, plans: {}, txs: {}, goals: [] };
+    var out = { configs: {}, plans: {}, txs: {}, goals: [], fixed: [] };
     var keys = [];
     try {
       for (var i = 0; i < localStorage.length; i++){
@@ -3422,12 +3871,13 @@
     out.safetyBuffer = Math.round(safetyBuffer());
     out.carryoverEnabled = carryEnabled();
     out.goals = getGoals();
+    out.fixed = getFixed();
     return out;
   }
 
   function coreOf(d){
     d = d || {};
-    var cfg = {}, pl = {}, tx = {}, gl = [];
+    var cfg = {}, pl = {}, tx = {}, gl = [], fx = [];
     if (Array.isArray(d.goals)) gl = d.goals.filter(function(g){ return g && g.id && g.targetMonth; });
     if (d.configs && typeof d.configs === 'object'){
       Object.keys(d.configs).forEach(function(m){
@@ -3444,11 +3894,12 @@
         if (MONTH_RE.test(m) && Array.isArray(d.txs[m])) tx[m] = d.txs[m];
       });
     }
+    if (Array.isArray(d.fixed)) fx = d.fixed.map(normalizeFixed).filter(function(f){ return !!f; });
     return {
       defaultAllowance: Math.round(num(d.defaultAllowance)) || DEF_ALLOWANCE,
       safetyBuffer: d.safetyBuffer == null ? 20000 : Math.round(num(d.safetyBuffer)),
       carryoverEnabled: d.carryoverEnabled == null ? true : (d.carryoverEnabled === false || d.carryoverEnabled === '0' || d.carryoverEnabled === 0 ? false : true),
-      configs: cfg, plans: pl, txs: tx, goals: gl
+      configs: cfg, plans: pl, txs: tx, goals: gl, fixed: fx
     };
   }
 
@@ -3496,6 +3947,7 @@
         else if (k.indexOf(P_TXS) === 0){ m = k.slice(P_TXS.length); if (MONTH_RE.test(m) && core.txs[m] == null) lsDel(k); }
       });
       setGoals(core.goals);
+      setFixed(core.fixed);
       Object.keys(core.configs).forEach(function(m){ lsSet(KEYS.cfg(m), { allowance: core.configs[m] }); });
       Object.keys(core.plans).forEach(function(m){ lsSet(KEYS.plans(m), core.plans[m]); });
       Object.keys(core.txs).forEach(function(m){ lsSet(KEYS.txs(m), core.txs[m]); });
@@ -3521,8 +3973,9 @@
       plans: local.plans,
       txs: local.txs,
       goals: local.goals,
+      fixed: local.fixed,
       app: 'allowance-planner',
-      version: 2
+      version: 3
     };
     try { payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp(); }
     catch(e){ payload.updatedAt = new Date(); }
@@ -3887,6 +4340,7 @@
   q('#txDate').dataset.bound = '1';
   q('#txDate').value = defaultDateFor(state.month);
   q('#bufInput').value = fmt(safetyBuffer());
+  renderFixedDaySelect();
   render();
   bindAuth();
   initSync();
