@@ -24,6 +24,9 @@
     --save-soft:rgba(82,112,143,.13);
     --amber:#A9761A;
     --amber-soft:rgba(169,118,26,.14);
+    --goal:#5B4B9E;
+    --goal-2:#8574C9;
+    --goal-soft:rgba(91,75,158,.12);
     --red:#BB4128;
     --red-soft:rgba(187,65,40,.10);
     --shadow:0 1px 0 rgba(23,37,30,.035), 0 10px 26px -22px rgba(23,37,30,.55);
@@ -48,6 +51,9 @@
       --save-soft:rgba(143,182,218,.16);
       --amber:#E0B055;
       --amber-soft:rgba(224,176,85,.15);
+      --goal:#B0A2EE;
+      --goal-2:#8C7BD8;
+      --goal-soft:rgba(176,162,238,.16);
       --red:#F08566;
       --red-soft:rgba(240,133,102,.14);
       --shadow:0 1px 0 rgba(0,0,0,.25), 0 12px 28px -22px rgba(0,0,0,.9);
@@ -208,6 +214,7 @@
   .pbar .pseg-spend{background:var(--ink-2)}
   .pbar .pseg-plan{background:var(--amber)}
   .pbar .pseg-save{background:var(--save)}
+  .pbar .pseg-goal{background:var(--goal)}
   .pbar .pseg-free{background:var(--green)}
   .pbar .pseg-spend.is-over{background:var(--red)}
   .pblist{list-style:none;margin:0;padding:0}
@@ -221,6 +228,7 @@
   .pblist .dot.d-spend{background:var(--ink-2)}
   .pblist .dot.d-plan{background:var(--amber)}
   .pblist .dot.d-save{background:var(--save)}
+  .pblist .dot.d-goal{background:var(--goal)}
   .pblist .dot.d-carry{background:var(--save);opacity:.55}
   .pblist .k{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pblist .v{font-size:13.5px;font-weight:600;color:var(--ink)}
@@ -541,6 +549,47 @@
   .fsepline{margin:11px 0 8px;border-top:1.5px solid var(--line-2)}
   .flegend{margin:0;font-size:11px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
 
+  /* ---------- savings goals (사고 싶은 것) ---------- */
+  .goallist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .goal{
+    position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 13px;box-shadow:var(--shadow);
+  }
+  .goal.is-done{background:var(--surface-2);box-shadow:none}
+  .goal.is-paused{background:var(--surface-2);border-style:dashed;box-shadow:none}
+  .goal.is-done .goal-top{padding-right:56px}
+  .goal-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:baseline}
+  .goal-name{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .goal.is-done .goal-name{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--line-2)}
+  .goal-amt{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;white-space:nowrap}
+  .goal-amt .of{font-weight:600;font-size:11.5px;color:var(--ink-3)}
+  .goal-bar{height:9px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:9px 0 6px}
+  .goal-bar .fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--goal-2),var(--goal));transition:width .45s cubic-bezier(.3,.9,.3,1)}
+  .goal-bar.is-full .fill{background:var(--amber)}
+  .goal-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-3)}
+  .goal-meta .pct{font-weight:700;color:var(--goal)}
+  .goal-when{margin-top:6px;font-size:12px;color:var(--ink-2);word-break:keep-all}
+  .goal-when b{color:var(--ink);font-weight:700}
+  .goal-monthly{
+    margin-top:8px;padding:8px 10px;border-radius:11px;background:var(--goal-soft);
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:11.5px;font-weight:600;color:var(--ink-2);
+  }
+  .goal-monthly b{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:700;color:var(--goal);letter-spacing:-.02em}
+  .goal-monthly.green{background:var(--green-soft)}
+  .goal-monthly.green b{color:var(--green)}
+  .goal-monthly.paused{background:var(--surface-3);color:var(--ink-3)}
+  .goal-monthly.paused b{font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+  .goal-sub{margin:6px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
+  .goal-sub.done{color:var(--green);font-weight:600}
+  .goal-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .goal-panel{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:9px}
+  .goal-panel .amtwrap .inp{font-size:16px;font-weight:600;padding:10px 32px 10px 11px}
+  .goal-stamp{border-color:var(--goal);color:var(--goal)}
+  .pb-goalnote{margin:9px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
+  .goalprev .gpause{font-size:9.5px;font-weight:700;color:var(--ink-3);background:var(--surface-3);border-radius:5px;padding:1px 5px;margin-left:3px;vertical-align:1px}
+  .goalprev .a{color:var(--goal)}
+
   /* ---------- tabs ---------- */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
@@ -548,7 +597,11 @@
     padding-bottom:env(safe-area-inset-bottom);
     backdrop-filter:saturate(1.2) blur(10px);
   }
-  .tabbar .inner{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
+  .tabbar .inner{display:grid;grid-template-columns:repeat(5,1fr);max-width:560px;margin:0 auto}
+  @media (max-width:370px){
+    .tabbtn{font-size:10px;padding:8px 0 7px}
+    .tabbtn svg{width:20px;height:20px}
+  }
   .tabbtn{
     display:flex;flex-direction:column;align-items:center;gap:3px;
     padding:9px 0 8px;color:var(--ink-3);font-size:10.5px;font-weight:600;letter-spacing:.02em;
@@ -629,6 +682,7 @@
               <span class="pseg pseg-spend" id="segSpend"></span>
               <span class="pseg pseg-plan" id="segPlan"></span>
               <span class="pseg pseg-save" id="segSave"></span>
+              <span class="pseg pseg-goal" id="segGoal"></span>
               <span class="pseg pseg-free" id="segFree"></span>
             </div>
             <ul class="pblist">
@@ -638,7 +692,9 @@
               <li><span class="dot d-spend"></span><span class="k">실제 지출</span><span class="v num" id="rowSpend">0원</span></li>
               <li><span class="dot d-plan"></span><span class="k">일정 묶인 돈</span><span class="v num" id="rowPlan">0원</span></li>
               <li id="rowSaveLi"><span class="dot d-save"></span><span class="k" id="rowSaveK">미래 일정 적립</span><span class="v num" id="rowSave">0원</span></li>
+              <li id="rowGoalLi"><span class="dot d-goal"></span><span class="k">목표 저축</span><span class="v num" id="rowGoal">0원</span></li>
             </ul>
+            <p class="pb-goalnote" id="pbGoalNote" hidden></p>
             <div class="pb-foot">
               <span class="pf-k" id="dailyK">남은 20일</span>
               <span class="pf-v"><b class="num" id="dailyV">5,000원</b><span id="dailyTail">씩 써도 돼</span></span>
@@ -695,6 +751,10 @@
           <div class="card">
             <h2 class="sec-title">다가오는 일정 <span class="tag" id="upTag">0건</span></h2>
             <ul class="upcoming" id="upcomingList"></ul>
+          </div>
+
+          <div class="card" id="goalPreviewCard">
+            <div id="goalPreviewHome"></div>
           </div>
         </div>
       </div>
@@ -754,6 +814,62 @@
           </div>
 
           <section class="card future" id="futureCardPlans"></section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 저축 ============ -->
+    <section class="tabpane" id="tab-goals" role="tabpanel" aria-label="저축" hidden>
+      <div class="cols2">
+        <div class="col">
+          <div class="card">
+            <h2 class="sec-title" id="goalFormTitle">목표 추가</h2>
+            <p class="hint">사고 싶은 걸 정하고 언제 살지 고르면, 그때까지 매달 얼마씩 넣어야 하는지 계산해서 예산에서 미리 빼둘게.</p>
+            <form id="goalForm" novalidate>
+              <div class="field">
+                <label for="goalName">사고 싶은 것</label>
+                <input class="inp" id="goalName" placeholder="에어팟, 운동화…" autocomplete="off" maxlength="40">
+              </div>
+              <div class="field">
+                <label for="goalAmount">목표 금액</label>
+                <div class="amtwrap">
+                  <input class="inp" id="goalAmount" inputmode="numeric" placeholder="240,000" autocomplete="off">
+                  <span class="unit">원</span>
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="goalMonth">언제 살지</label>
+                  <select class="inp" id="goalMonth" aria-label="목표 달"></select>
+                </div>
+                <div class="field">
+                  <label for="goalInitial">이미 모은 돈 (선택)</label>
+                  <div class="amtwrap">
+                    <input class="inp" id="goalInitial" inputmode="numeric" placeholder="0" autocomplete="off">
+                    <span class="unit">원</span>
+                  </div>
+                </div>
+              </div>
+              <p class="fhint" id="goalHint" hidden></p>
+              <p class="formerr" id="goalErr" aria-live="polite"></p>
+              <div style="display:flex;gap:8px;margin-top:4px">
+                <button class="btn" type="submit" id="goalSubmit" style="flex:1">목표 추가하기</button>
+                <button class="btn ghost" type="button" id="goalCancel" style="flex:0 0 auto;width:auto;padding:13px 16px" hidden>취소</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <h2 class="sec-title">모으는 중인 목표 <span class="tag" id="goalTag">0개</span></h2>
+            <div class="sumband">
+              <span>이번 달 목표 저축</span>
+              <b class="num" id="goalReserve">0원</b>
+            </div>
+            <ul class="goallist" id="goalList"></ul>
+            <p class="hint" id="goalReserveNote" style="margin:11px 0 0">목표 저축으로 잡힌 돈은 <b>자유롭게 쓸 수 있는 돈</b>에서 빠져. 이번 달에 실제로 넣은 돈만큼은 다음 달로 이월되지 않아.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -912,6 +1028,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 14h3"/></svg>
       <span>일정</span>
     </button>
+    <button class="tabbtn" role="tab" data-tab="goals" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 13.1c0-2.9 3.1-5.2 7-5.2 3.6 0 6.5 2 7 4.6l1.3 1v2.2h-2.2a7.4 7.4 0 0 1-2.4 2.3v1.6h-2.5V18h-3.4v1.6H7.6V17a6 6 0 0 1-2.1-2H4.9a.6.6 0 0 1-.6-.6z"/><path d="M8.3 10.6c.6-1.7 2-2.8 3.9-3"/><path d="M10.3 12.6h.01M13.7 12.6h.01"/></svg>
+      <span>저축</span>
+    </button>
     <button class="tabbtn" role="tab" data-tab="ledger" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21V3z"/><path d="M9.2 8.2h5.6M9.2 12h5.6"/></svg>
       <span>가계부</span>
@@ -942,7 +1062,8 @@
     carry: 'ap_carryover_enabled',
     cfg: function(m){ return 'ap_cfg_' + m; },
     plans: function(m){ return 'ap_plans_' + m; },
-    txs: function(m){ return 'ap_txs_' + m; }
+    txs: function(m){ return 'ap_txs_' + m; },
+    goals: 'ap_goals'
   };
 
   function pad(n){ return String(n).padStart(2,'0'); }
@@ -964,7 +1085,13 @@
     deletingTx: null,
     editingTx: null,
     resetConfirm: false,
-    ledger: { type:'expense', cat:'간식·카페', impulse:false, filter:'all' }
+    ledger: { type:'expense', cat:'간식·카페', impulse:false, filter:'all' },
+    editingGoal: null,
+    deletingGoal: null,
+    depositingGoal: null,
+    goalDeposit: '',
+    goalErr: '',
+    goalMonth: null
   };
 
   /* ---------- utils ---------- */
@@ -1116,6 +1243,15 @@
         else note(m, Array.isArray(v) && v.length > 0);
       }
     } catch(e){}
+    /* 목표 저축도 기록으로 친다: 돼지저금통에 넣은 달부터 이월을 계산해야
+       넣은 돈을 남은 돈으로 착각하지 않는다 */
+    try {
+      getGoals().forEach(function(g){
+        Object.keys(g.deposits || {}).forEach(function(k){
+          if (num(g.deposits[k]) > 0) note(k, true);
+        });
+      });
+    } catch(e){}
     return found;
   }
 
@@ -1128,6 +1264,9 @@
     var acc = 0, cur = start, guard = 0;
     while (cur < m && guard++ < 600){
       acc += monthStats(cur).net;
+      /* 저축 목표로 넣은 돈은 그 달에 이미 예산에서 빠져나간 돈이라
+         남은 돈처럼 다음 달로 넘기지 않는다 (안 빼면 돈이 두 번 생긴다) */
+      acc -= goalDepositedInMonth(cur);
       cur = addMonths(cur, 1);
     }
     return acc;
@@ -1254,7 +1393,8 @@
     var carry = carryInto(m);
     var budget = allowance + extraIncome + carry;
     var fut = futureAnalysis(m);
-    var free = budget - spend - bound - fut.need1;
+    var goal = goalReserveFor(m);
+    var free = budget - spend - bound - fut.need1 - goal.total;
 
     return {
       month: m,
@@ -1267,6 +1407,8 @@
       bound: bound,
       save: fut.need1,
       fut: fut,
+      goal: goal.total,
+      goalPlans: goal.plans,
       free: free,
       plans: plans,
       txs: txs,
@@ -1280,6 +1422,476 @@
       expenseCount: expenseCount,
       incomeCount: incomeCount
     };
+  }
+
+  /* ---------- 사고 싶은 것 저축 (목표) ---------- */
+  var GOAL_MONTHS_AHEAD = 36;
+
+  function getGoals(){
+    var a = lsJSON(KEYS.goals, []);
+    if (!Array.isArray(a)) return [];
+    return a.filter(function(g){
+      return g && g.id && g.targetMonth && /^\d{4}-\d{2}$/.test(String(g.targetMonth));
+    }).map(function(g){
+      var raw = (g.deposits && typeof g.deposits === 'object') ? g.deposits : {};
+      var dep = {};
+      Object.keys(raw).forEach(function(k){
+        if (/^\d{4}-\d{2}$/.test(k) && num(raw[k]) > 0) dep[k] = Math.round(num(raw[k]));
+      });
+      var start = /^\d{4}-\d{2}$/.test(String(g.startMonth || '')) ? String(g.startMonth) : monthOf(g.createdAt || TODAY);
+      return {
+        id: String(g.id),
+        name: String(g.name == null ? '목표' : g.name).slice(0, 40),
+        targetAmount: Math.max(0, Math.round(num(g.targetAmount))),
+        targetMonth: String(g.targetMonth),
+        initialSaved: Math.max(0, Math.round(num(g.initialSaved))),
+        deposits: dep,
+        done: !!g.done,
+        paused: !g.done && !!g.paused,
+        startMonth: start,
+        createdAt: g.createdAt || TODAY,
+        doneAt: g.doneAt || null
+      };
+    });
+  }
+  function setGoals(arr){
+    if (arr && arr.length) lsSet(KEYS.goals, arr);
+    else lsDel(KEYS.goals);
+  }
+  function monthGap(a, b){
+    var pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+    return (pb[0] - pa[0]) * 12 + (pb[1] - pa[1]);
+  }
+  function goalSavedBefore(g, m){
+    var s = num(g.initialSaved);
+    Object.keys(g.deposits || {}).forEach(function(k){ if (k < m) s += num(g.deposits[k]); });
+    return s;
+  }
+  function goalDepositsTotal(g){
+    var s = 0;
+    Object.keys(g.deposits || {}).forEach(function(k){ s += num(g.deposits[k]); });
+    return s;
+  }
+  function goalSavedTotal(g){
+    var s = num(g.initialSaved);
+    Object.keys(g.deposits || {}).forEach(function(k){ s += num(g.deposits[k]); });
+    return s;
+  }
+  /* 그 달에 목표로 실제로 넣은 돈 (모든 목표 합계) — 이월 계산에서 빼기 위해 쓴다 */
+  function goalDepositedInMonth(m){
+    var total = 0;
+    getGoals().forEach(function(g){ total += num((g.deposits || {})[m]); });
+    return total;
+  }
+
+  /* 한 목표를 `m`달 기준으로 계산한다.
+     savedBefore      : m달에 들어가기 전까지 모인 돈 (이미 모은 돈 + 지난 달까지 넣은 돈)
+     monthsLeft       : 이번 달을 포함해 목표 달까지 남은 개월 수 (최소 1)
+     monthlyTarget    : 남은 금액을 남은 개월로 고르게 나눈 '매달 넣을 돈' (올림)
+     depositedThisMonth: 이번 달에 이미 넣은 돈
+     reserve          : 이 달 예산에서 미리 빼둘 돈 = 이번 달에 실제로 넣은 돈 + 아직 넣어야 할 돈
+                        (넣은 돈을 두 번 빼지 않도록 max(monthlyTarget, deposited)가 된다) */
+  function goalPlan(g, m){
+    var depositedThisMonth = num((g.deposits || {})[m]);
+    var savedBefore = goalSavedBefore(g, m);
+    var savedTotal = goalSavedTotal(g);
+    var started = !g.startMonth || m >= g.startMonth;
+    var active = !g.done && !g.paused && started && m <= g.targetMonth;
+    var monthsLeft = Math.max(1, monthGap(m, g.targetMonth) + 1);
+    var remainingAtStart = Math.max(0, g.targetAmount - savedBefore);
+    var monthlyTarget = active ? Math.ceil(remainingAtStart / monthsLeft) : 0;
+    var remainingToSaveThisMonth = active ? Math.max(0, monthlyTarget - depositedThisMonth) : 0;
+    return {
+      id: g.id, name: g.name, targetAmount: g.targetAmount, targetMonth: g.targetMonth,
+      initialSaved: g.initialSaved, deposits: g.deposits,
+      depositedThisMonth: depositedThisMonth,
+      savedBefore: savedBefore, savedTotal: savedTotal,
+      remainingAtStart: remainingAtStart,
+      monthlyTarget: monthlyTarget,
+      remainingToSaveThisMonth: remainingToSaveThisMonth,
+      reserve: depositedThisMonth + remainingToSaveThisMonth,
+      monthsLeft: monthGap(m, g.targetMonth) + 1,
+      active: active, done: !!g.done, paused: !!g.paused,
+      startMonth: g.startMonth, createdAt: g.createdAt, doneAt: g.doneAt || null
+    };
+  }
+  function goalPlans(m){
+    return getGoals().map(function(g){ return goalPlan(g, m); });
+  }
+  function goalReserveFor(m){
+    var total = 0;
+    var plans = goalPlans(m);
+    plans.forEach(function(p){ total += p.reserve; });
+    return { total: total, plans: plans };
+  }
+  function sortGoalPlans(arr){
+    return arr.slice().sort(function(a, b){
+      var ao = a.done ? 2 : (a.paused ? 1 : 0);
+      var bo = b.done ? 2 : (b.paused ? 1 : 0);
+      if (ao !== bo) return ao - bo;
+      if (a.targetMonth === b.targetMonth) return 0;
+      return a.targetMonth < b.targetMonth ? -1 : 1;
+    });
+  }
+  function goalPct(g){
+    if (!(g.targetAmount > 0)) return 0;
+    return Math.min(100, Math.max(0, g.savedTotal / g.targetAmount * 100));
+  }
+  function goalDepositPrefill(g){
+    if (g.remainingToSaveThisMonth > 0) return g.remainingToSaveThisMonth;
+    if (g.monthlyTarget > 0) return g.monthlyTarget;
+    return Math.max(0, g.targetAmount - g.savedTotal);
+  }
+  function goalWhenText(g, m){
+    if (g.done) return monthTitle(g.targetMonth) + ' 목표 · ' + (g.doneAt ? md(g.doneAt) + '에 샀어' : '구매 완료');
+    if (g.paused) return monthTitle(g.targetMonth) + ' 목표 · 잠깐 쉬는 중';
+    var left = monthGap(m, g.targetMonth) + 1;
+    if (left <= 0) return monthTitle(g.targetMonth) + ' 목표 · 목표 달이 지났어';
+    if (left === 1) return monthTitle(g.targetMonth) + ' 목표 · 이번 달에 사는 거야';
+    return monthTitle(g.targetMonth) + ' 목표 · ' + left + '개월 남음';
+  }
+
+  /* ---------- actions: goals ---------- */
+  function goalMonthOptions(){
+    var lo = state.month > THIS_MONTH ? state.month : THIS_MONTH;
+    var hi = addMonths(THIS_MONTH, GOAL_MONTHS_AHEAD);
+    var out = [], m = lo, guard = 0;
+    while (m <= hi && guard++ < 60){ out.push(m); m = addMonths(m, 1); }
+    return out;
+  }
+  function goalFormValues(){
+    var dEl = q('#goalMonth');
+    var fallback = addMonths(THIS_MONTH, 5);
+    var opts = goalMonthOptions();
+    var month = (dEl && dEl.value) ? dEl.value : (state.goalMonth || (opts.indexOf(fallback) >= 0 ? fallback : opts[0]));
+    return {
+      name: String(q('#goalName').value || '').trim(),
+      amount: num(q('#goalAmount').value),
+      initial: num(q('#goalInitial').value),
+      month: month
+    };
+  }
+  function renderGoalHint(){
+    var el = q('#goalHint');
+    if (!el) return;
+    var v = goalFormValues();
+    if (!(v.amount > 0) || !v.month){ el.hidden = true; el.innerHTML = ''; return; }
+    var left = Math.max(1, monthGap(THIS_MONTH, v.month) + 1);
+    var need = Math.max(0, v.amount - v.initial);
+    el.hidden = false;
+    el.innerHTML = esc(monthTitle(v.month)) + '까지 ' + left + '번 넣으면 돼 · 매달 <b>' +
+      won(Math.ceil(need / left)) + '</b>씩' +
+      (v.initial > 0 ? ' (이미 모은 ' + won(v.initial) + '은 빼고)' : '');
+  }
+  function renderGoalMonthSelect(){
+    var sel = q('#goalMonth');
+    if (!sel) return;
+    var opts = goalMonthOptions();
+    var cur = state.goalMonth || addMonths(THIS_MONTH, 5);
+    if (opts.indexOf(cur) < 0) opts.push(cur);
+    opts.sort();
+    sel.innerHTML = opts.map(function(m){
+      return '<option value="' + m + '">' + esc(monthTitle(m)) + '</option>';
+    }).join('');
+    sel.value = cur;
+    state.goalMonth = cur;
+    renderGoalHint();
+  }
+  function renderGoalFormState(){
+    var isEdit = !!state.editingGoal;
+    q('#goalFormTitle').textContent = isEdit ? '목표 수정' : '목표 추가';
+    q('#goalSubmit').textContent = isEdit ? '수정 저장' : '목표 추가하기';
+    q('#goalCancel').hidden = !isEdit;
+    renderGoalMonthSelect();
+  }
+  function resetGoalDraft(){
+    state.editingGoal = null;
+    state.deletingGoal = null;
+    state.depositingGoal = null;
+    state.goalDeposit = '';
+    state.goalErr = '';
+    state.goalMonth = null;
+    var f = q('#goalForm');
+    if (f) f.reset();
+    var gi = q('#goalInitial');
+    if (gi) gi.value = '';
+    var ge = q('#goalErr');
+    if (ge) ge.textContent = '';
+    var gh = q('#goalHint');
+    if (gh){ gh.hidden = true; gh.innerHTML = ''; }
+  }
+  function startEditGoal(id){
+    var g = getGoals().filter(function(x){ return x.id === id; })[0];
+    if (!g) return;
+    state.editingGoal = id;
+    state.deletingGoal = null;
+    state.depositingGoal = null;
+    state.goalMonth = g.targetMonth;
+    q('#goalName').value = g.name;
+    q('#goalAmount').value = g.targetAmount > 0 ? fmt(g.targetAmount) : '';
+    q('#goalInitial').value = g.initialSaved > 0 ? fmt(g.initialSaved) : '';
+    q('#goalErr').textContent = '';
+    render();
+    var el = q('#goalName');
+    if (el){ el.focus(); el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+  }
+  function cancelGoalEdit(){
+    if (!state.editingGoal) return;
+    resetGoalDraft();
+    render();
+    toast('수정을 취소했어');
+  }
+  function submitGoal(e){
+    e.preventDefault();
+    var v = goalFormValues();
+    var err = q('#goalErr');
+    if (!v.name){ err.textContent = '사고 싶은 걸 적어줘.'; q('#goalName').focus(); return; }
+    if (!(v.amount > 0)){ err.textContent = '목표 금액을 입력해줘.'; q('#goalAmount').focus(); return; }
+    if (!v.month || !/^\d{4}-\d{2}$/.test(v.month)){ err.textContent = '언제 살지 골라줘.'; return; }
+    if (v.month < THIS_MONTH){ err.textContent = '지난 달은 목표로 잡을 수 없어.'; return; }
+    if (v.initial > v.amount){ err.textContent = '이미 모은 돈이 목표 금액보다 많아.'; q('#goalInitial').focus(); return; }
+    err.textContent = '';
+
+    var goals = getGoals();
+    if (state.editingGoal){
+      var i = goals.findIndex(function(g){ return g.id === state.editingGoal; });
+      if (i < 0){ state.editingGoal = null; render(); return; }
+      goals[i] = Object.assign({}, goals[i], {
+        name: v.name, targetAmount: Math.round(v.amount), targetMonth: v.month,
+        initialSaved: Math.round(v.initial)
+      });
+      setGoals(goals);
+      state.editingGoal = null;
+      var pEdit = goalPlan(goals[i], state.month);
+      toast('목표를 수정했어 · 매달 ' + won(pEdit.monthlyTarget) + '씩이야');
+    } else {
+      var g = {
+        id: 'gl_' + uid(), name: v.name, targetAmount: Math.round(v.amount),
+        targetMonth: v.month, initialSaved: Math.round(v.initial), deposits: {},
+        done: false, paused: false, startMonth: THIS_MONTH, createdAt: TODAY, doneAt: null
+      };
+      goals.push(g);
+      setGoals(goals);
+      var pNew = goalPlan(g, state.month);
+      toast('목표를 추가했어 · ' + won(pNew.monthlyTarget) + '씩 모으면 돼');
+    }
+    resetGoalDraft();
+    render();
+  }
+  function addGoalDeposit(id, amount){
+    var goals = getGoals();
+    var i = goals.findIndex(function(g){ return g.id === id; });
+    if (i < 0) return;
+    var amt = Math.round(num(amount));
+    if (!(amt > 0)){
+      state.goalErr = '넣을 금액을 입력해줘.';
+      renderGoals();
+      var box = q('#goalDepAmount');
+      if (box) box.focus();
+      return;
+    }
+    var m = state.month;
+    var g = goals[i];
+    g.deposits = g.deposits || {};
+    g.deposits[m] = num(g.deposits[m]) + amt;
+    goals[i] = g;
+    setGoals(goals);
+    state.depositingGoal = null;
+    state.goalDeposit = '';
+    state.goalErr = '';
+    render();
+    var p = goalPlan(g, m);
+    toast(won(amt) + ' 저축했어 · ' + won(p.savedTotal) + ' 모았어' +
+      (p.targetAmount > 0 && p.savedTotal >= p.targetAmount ? ' 🎉 목표 금액 다 채웠어!' : ''));
+  }
+  function clearGoalDeposit(id){
+    var goals = getGoals();
+    var i = goals.findIndex(function(g){ return g.id === id; });
+    if (i < 0) return;
+    var g = goals[i];
+    var m = state.month;
+    var had = num((g.deposits || {})[m]);
+    if (g.deposits && g.deposits[m] != null) delete g.deposits[m];
+    goals[i] = g;
+    setGoals(goals);
+    state.depositingGoal = null;
+    state.goalDeposit = '';
+    state.goalErr = '';
+    render();
+    toast(won(had) + ' 넣은 걸 되돌렸어 · 그만큼 자유예산으로 돌아와');
+  }
+  function finishGoal(id){
+    var goals = getGoals();
+    var i = goals.findIndex(function(g){ return g.id === id; });
+    if (i < 0) return;
+    var p = goalPlan(goals[i], state.month);
+    goals[i] = Object.assign({}, goals[i], { done: true, paused: false, doneAt: TODAY });
+    setGoals(goals);
+    state.depositingGoal = null;
+    state.deletingGoal = null;
+    render();
+    var card = q('.goal[data-id="' + id + '"]');
+    if (card){
+      card.classList.add('just-stamped');
+      setTimeout(function(){ card.classList.remove('just-stamped'); }, 900);
+    }
+    toast('🎉 ' + p.name + ' 구매 완료! ' + won(p.savedTotal) + ' 모아서 샀어');
+  }
+  function unfinishGoal(id){
+    var goals = getGoals();
+    var i = goals.findIndex(function(g){ return g.id === id; });
+    if (i < 0) return;
+    goals[i] = Object.assign({}, goals[i], { done: false, doneAt: null });
+    setGoals(goals);
+    render();
+    toast('완료를 취소했어 · 다시 모으는 목표로 돌렸어');
+  }
+  function setGoalPaused(id, on){
+    var goals = getGoals();
+    var i = goals.findIndex(function(g){ return g.id === id; });
+    if (i < 0) return;
+    goals[i] = Object.assign({}, goals[i], { paused: !!on });
+    setGoals(goals);
+    state.depositingGoal = null;
+    render();
+    toast(on ? '잠깐 쉬어갈게 · 이번 달 목표 저축에서 빼뒀어' : '다시 시작할게 · 매달 넣을 돈을 다시 계산했어');
+  }
+  function deleteGoal(id){
+    var goals = getGoals();
+    var g = goals.filter(function(x){ return x.id === id; })[0];
+    if (!g) return;
+    var put = goalDepositsTotal(g);
+    setGoals(goals.filter(function(x){ return x.id !== id; }));
+    state.deletingGoal = null;
+    state.depositingGoal = null;
+    render();
+    toast('목표를 지웠어' + (put > 0 ? ' · 넣어둔 ' + won(put) + '은 다음 달 이월로 돌아와' : ''));
+  }
+  function goalPreviewHtml(s){
+    var list = sortGoalPlans(s.goalPlans).filter(function(g){ return !g.done; });
+    var h = '<h2 class="sec-title">모으는 중인 목표 <span class="tag">' +
+      (list.length ? list.length + '개' : '없음') + '</span></h2>';
+    if (!list.length){
+      h += '<p class="hint">사고 싶은 게 있으면 <b>저축</b> 탭에서 목표를 만들면, 언제까지 매달 얼마씩 모아야 하는지 계산해줄게.</p>';
+      return h;
+    }
+    h += '<ul class="upcoming goalprev">' + list.slice(0, 3).map(function(g){
+      return '<li><span class="d">' + esc(g.targetMonth.replace('-', '.')) + '</span>' +
+             '<span class="t">' + esc(g.name) + (g.paused ? '<span class="gpause">쉼</span>' : '') + '</span>' +
+             '<span class="a num">' + Math.round(goalPct(g)) + '%</span></li>';
+    }).join('') + '</ul>';
+    h += '<p class="hint" style="margin:9px 0 0">' +
+      (s.goal > 0
+        ? '이번 달은 목표 저축으로 <b>' + won(s.goal) + '</b>이 빠져 있어.'
+        : '이번 달에 목표로 뺄 돈은 없어.') + '</p>';
+    return h;
+  }
+  function renderGoals(){
+    var s = summary(state.month);
+    var plans = sortGoalPlans(s.goalPlans);
+    var activeCount = plans.filter(function(g){ return g.active; }).length;
+    q('#goalTag').textContent = plans.length
+      ? (activeCount + '개 모으는 중' + (plans.length > activeCount ? ' · ' + (plans.length - activeCount) + '개 쉼/완료' : ''))
+      : '0개';
+    q('#goalReserve').textContent = won(s.goal);
+    var noteEl = q('#goalReserveNote');
+    if (noteEl) noteEl.hidden = !(plans.length > 0);
+
+    var list = q('#goalList');
+    if (!plans.length){
+      list.innerHTML = '<li class="empty"><span class="big">🐷</span>아직 목표가 없어.<br>사고 싶은 걸 적고 언제 살지 고르면<br>매달 얼마씩 넣어야 하는지 계산해줄게.</li>';
+      return;
+    }
+
+    list.innerHTML = plans.map(function(g){
+      var id = esc(g.id);
+      var pct = goalPct(g);
+      var full = g.targetAmount > 0 && g.savedTotal >= g.targetAmount;
+      var isDep = state.depositingGoal === g.id;
+      var isDel = state.deletingGoal === g.id;
+      var remain = Math.max(0, g.targetAmount - g.savedTotal);
+      var h = '<li class="goal' + (g.done ? ' is-done' : '') + (g.paused ? ' is-paused' : '') + '" data-id="' + id + '">';
+      if (g.done) h += '<span class="stamp goal-stamp">구매<small>완료</small></span>';
+
+      h += '<div class="goal-top">' +
+             '<span class="goal-name">' + esc(g.name) + '</span>' +
+             '<span class="goal-amt">' + fmt(g.savedTotal) + '<span class="of"> / ' + won(g.targetAmount) + '</span></span>' +
+           '</div>' +
+           '<div class="goal-bar' + (full ? ' is-full' : '') + '"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></div>' +
+           '<div class="goal-meta">' +
+             '<span class="pct">' + Math.round(pct) + '% 모았어</span>' +
+             '<span>' + (remain > 0 ? won(remain) + ' 남음' : '목표 금액 채웠어') + '</span>' +
+           '</div>' +
+           '<div class="goal-when"><b>' + esc(goalWhenText(g, state.month)) + '</b></div>';
+
+      if (g.done){
+        h += '<div class="goal-monthly green"><span>모아서 샀어</span><b>' + won(g.savedTotal) + '</b></div>' +
+             '<p class="goal-sub">이미 저축으로 빼둔 돈이라 가계부에 또 적지 않아도 돼</p>';
+      } else if (g.paused){
+        h += '<div class="goal-monthly paused"><span>이번 달은 안 넣어도 돼</span><b>다시 시작하면 다시 계산해</b></div>';
+        if (g.depositedThisMonth > 0){
+          h += '<p class="goal-sub">이번 달에 넣은 ' + won(g.depositedThisMonth) + '은 그대로 저축에 있어</p>';
+        }
+      } else if (g.active){
+        h += '<div class="goal-monthly"><span>매달 넣을 돈</span><b>' + won(g.monthlyTarget) + '</b></div>';
+        if (g.depositedThisMonth > 0){
+          h += '<p class="goal-sub done">이번 달 ' + won(g.depositedThisMonth) + ' 저축 완료' +
+            (g.remainingToSaveThisMonth > 0
+              ? ' · ' + won(g.remainingToSaveThisMonth) + ' 더 넣으면 목표대로야'
+              : ' · 이번 달 몫은 다 채웠어') + '</p>';
+        }
+      } else {
+        var late = monthGap(state.month, g.targetMonth) < 0;
+        h += '<div class="goal-monthly paused"><span>' + (late ? '목표 달이 지났어' : '아직 시작 전') + '</span><b>' + won(remain) + ' 남음</b></div>';
+      }
+
+      if (isDep){
+        var pre = goalDepositPrefill(g);
+        h += '<div class="goal-panel">' +
+          '<div class="cp-q">' + esc(monthTitle(state.month)) + '에 얼마 넣을까?</div>' +
+          '<div class="amtwrap">' +
+            '<input class="inp cp-amt" id="goalDepAmount" inputmode="numeric" autocomplete="off" aria-label="이번 달에 넣을 돈" placeholder="' + esc(fmt(pre)) + '" value="' + esc(state.goalDeposit === '' ? '' : fmt(state.goalDeposit)) + '">' +
+            '<span class="unit">원</span>' +
+          '</div>' +
+          '<p class="cp-hint">' +
+            (g.monthlyTarget > 0
+              ? '이번 달 몫 ' + won(g.monthlyTarget) + ' · ' +
+                (g.depositedThisMonth > 0 ? '이미 ' + won(g.depositedThisMonth) + ' 넣었어' : '아직 안 넣었어')
+              : '넣고 싶은 만큼 넣어도 돼') +
+            ' · 넣은 만큼 자유예산에서 빠져' +
+          '</p>' +
+          (state.goalErr ? '<p class="formerr" id="goalDepErr" aria-live="polite">' + esc(state.goalErr) + '</p>' : '') +
+          '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">' +
+            (g.depositedThisMonth > 0 ? '<button class="mini" data-act="goal-deposit-undo" data-id="' + id + '">이번 달 넣은 ' + won(g.depositedThisMonth) + ' 빼기</button>' : '') +
+            '<button class="mini" data-act="goal-deposit-cancel">취소</button>' +
+            '<button class="mini primary" data-act="goal-deposit-go" data-id="' + id + '">넣기</button>' +
+          '</div>' +
+        '</div>';
+      } else if (isDel){
+        h += '<div class="inline-confirm"><p>' + esc(g.name) + ' 목표를 지울까? 되돌릴 수 없어' +
+          (goalDepositsTotal(g) > 0 ? ' · 지금까지 넣은 ' + won(goalDepositsTotal(g)) + '은 다음 달 이월로 돌아와.' : '.') + '</p>' +
+          '<div class="ic-actions">' +
+            '<button class="mini danger" data-act="goal-del-yes" data-id="' + id + '">삭제</button>' +
+            '<button class="mini" data-act="goal-del-no">취소</button>' +
+          '</div></div>';
+      } else {
+        h += '<div class="goal-actions">';
+        if (g.done){
+          h += '<span class="done-chip">구매 완료</span>' +
+               '<button class="mini" data-act="goal-undone" data-id="' + id + '">완료 취소</button>';
+        } else {
+          if (g.active) h += '<button class="mini primary" data-act="goal-deposit" data-id="' + id + '">이번 달 저축 넣기</button>';
+          if (g.paused) h += '<button class="mini primary" data-act="goal-resume" data-id="' + id + '">다시 시작</button>';
+          h += '<button class="mini" data-act="goal-finish" data-id="' + id + '">구매 완료</button>';
+          if (g.active) h += '<button class="mini" data-act="goal-pause" data-id="' + id + '">잠깐 쉬기</button>';
+        }
+        h += '<button class="mini" data-act="goal-edit" data-id="' + id + '">수정</button>' +
+             '<button class="mini danger" data-act="goal-del" data-id="' + id + '">삭제</button>';
+        h += '</div>';
+      }
+      h += '</li>';
+      return h;
+    }).join('');
   }
 
   /* ---------- daily recommendation ---------- */
@@ -1324,6 +1936,8 @@
     renderHome();
     renderPlanFormState();
     renderPlans();
+    renderGoalFormState();
+    renderGoals();
     renderLedgerForm();
     renderLedger();
     renderHabits();
@@ -1346,31 +1960,43 @@
     if (free < 0){
       if (s.save > 0){
         sub = '미래 일정에 ' + won(s.save) + '을 모아야 해서 ' + won(Math.abs(free)) + '이 모자라. 지출을 줄이거나 일정을 조정해보자.';
+      } else if (s.goal > 0 && s.spend === 0 && s.bound === 0){
+        sub = '목표 저축으로 ' + won(s.goal) + '을 빼면 예산보다 ' + won(Math.abs(free)) + '이 모자라. 목표 달을 늦추거나 넣는 돈을 줄여보자.';
       } else if (s.spend === 0 && s.bound > 0){
         sub = '이 달 일정에 ' + won(s.bound) + '이 묶여 있어 용돈보다 ' + won(Math.abs(free)) + ' 많아. 앞 달에서 그만큼 모아 넘기면 소화할 수 있어.';
+      } else if (s.goal > 0){
+        sub = '지출 ' + won(s.spend) + (s.bound > 0 ? ', 일정 ' + won(s.bound) : '') + ', 목표 저축 ' + won(s.goal) +
+          '까지 하면 예산보다 ' + won(Math.abs(free)) + ' 더 써. 지출이나 목표를 조정해보자.';
       } else {
         sub = '예산보다 ' + won(Math.abs(free)) + ' 더 썼어. 일정을 줄이거나 지출을 조정해보자.';
       }
-    } else if (s.spend === 0 && s.bound === 0 && s.save === 0){
+    } else if (s.spend === 0 && s.bound === 0 && s.save === 0 && s.goal === 0){
       sub = '아직 쓴 돈이 없어. 이번 달은 전액 그대로 있어.';
-    } else if (s.save > 0){
-      sub = '예산 ' + won(s.budget) + '에서 지출 ' + won(s.spend) + ', 일정 ' + won(s.bound) + ', 미래 일정 적립 ' + won(s.save) + '을 빼고 남은 돈이야.';
+    } else if (s.save > 0 || s.goal > 0){
+      var bits = [];
+      if (s.spend > 0) bits.push('지출 ' + won(s.spend));
+      if (s.bound > 0) bits.push('일정 ' + won(s.bound));
+      if (s.save > 0) bits.push('미래 일정 적립 ' + won(s.save));
+      if (s.goal > 0) bits.push('목표 저축 ' + won(s.goal));
+      sub = '예산 ' + won(s.budget) + '에서 ' + bits.join(', ') + '을 빼고 남은 돈이야.';
     } else {
       sub = '예산 ' + won(s.budget) + '에서 ' + won(s.spend + s.bound) + '을 뺀 금액이야.';
     }
     q('#pbSub').textContent = sub;
 
-    var used = s.spend + s.bound + s.save;
+    var used = s.spend + s.bound + s.save + s.goal;
     var denom = Math.max(s.budget, used, 1);
     var wSpend = s.spend / denom * 100;
     var wPlan = s.bound / denom * 100;
     var wSave = s.save / denom * 100;
+    var wGoal = s.goal / denom * 100;
     var wFree = Math.max(0, free) / denom * 100;
     if (used > s.budget) wFree = 0;
-    var segS = q('#segSpend'), segP = q('#segPlan'), segSv = q('#segSave'), segF = q('#segFree');
+    var segS = q('#segSpend'), segP = q('#segPlan'), segSv = q('#segSave'), segG = q('#segGoal'), segF = q('#segFree');
     segS.style.width = wSpend.toFixed(2) + '%';
     segP.style.width = wPlan.toFixed(2) + '%';
     segSv.style.width = wSave.toFixed(2) + '%';
+    if (segG) segG.style.width = wGoal.toFixed(2) + '%';
     segF.style.width = wFree.toFixed(2) + '%';
     segS.classList.toggle('is-over', free < 0);
 
@@ -1398,17 +2024,32 @@
     rowSave.textContent = (s.save > 0 ? '−' : '') + won(s.save);
     rowSave.classList.toggle('muted', s.save === 0);
 
+    var rowGoal = q('#rowGoal');
+    if (rowGoal){
+      rowGoal.textContent = (s.goal > 0 ? '−' : '') + won(s.goal);
+      rowGoal.classList.toggle('muted', s.goal === 0);
+    }
+    var pbGoalNote = q('#pbGoalNote');
+    if (pbGoalNote){
+      pbGoalNote.hidden = !(s.goal > 0);
+      if (s.goal > 0) pbGoalNote.textContent = '목표 저축으로 넣은 돈은 돼지저금통에 든 돈이라 다음 달로 넘어가지 않아.';
+    }
+
     var dp = dailyPlan(state.month, free);
     var dailyK = q('#dailyK'), dailyV = q('#dailyV'), dailyTail = q('#dailyTail');
     if (free < 0 && dp.mode !== 'past'){
       var planOnly = (s.save === 0 && s.spend === 0 && s.bound > 0);
-      dailyK.textContent = s.save > 0 ? '이번 달 모자란 돈' : (planOnly ? '일정 때문에 모자란 돈' : '예산 초과');
+      var goalOnly = (s.save === 0 && s.spend === 0 && s.bound === 0 && s.goal > 0);
+      dailyK.textContent = s.save > 0 ? '이번 달 모자란 돈'
+        : (planOnly ? '일정 때문에 모자란 돈' : (goalOnly ? '목표 저축 때문에 모자란 돈' : '예산 초과'));
       dailyV.textContent = won(Math.abs(free));
       dailyTail.textContent = s.save > 0
         ? ' 만큼 부족해 · 지출을 줄이거나 일정을 미뤄보자'
         : (planOnly
             ? ' 만큼은 앞 달에서 모아 넘기면 돼'
-            : ' 더 썼어 · 남은 ' + (dp.mode === 'now' ? dp.days : daysInMonth(state.month)) + '일은 지출을 멈추는 게 좋아');
+            : (goalOnly
+                ? ' 만큼 · 목표 달을 늦추거나 넣는 돈을 줄여보자'
+                : ' 더 썼어 · 남은 ' + (dp.mode === 'now' ? dp.days : daysInMonth(state.month)) + '일은 지출을 멈추는 게 좋아'));
     } else if (dp.mode === 'past'){
       dailyK.textContent = '지난 달 마무리';
       dailyV.textContent = won(Math.max(0, free));
@@ -1447,6 +2088,10 @@
 
     // 미래 큰 일정
     q('#futureCardHome').innerHTML = futureCardHtml(s.fut, true);
+
+    // 모으는 중인 목표
+    var gprev = q('#goalPreviewHome');
+    if (gprev) gprev.innerHTML = goalPreviewHtml(s);
 
     // 예산 안내 문구는 이제 쓰지 않아
     q('#pbNote').hidden = true;
@@ -1805,6 +2450,7 @@
       (s.carry !== 0 ? '<div class="kv"><span class="k">전월 이월</span><span class="v">' + (s.carry > 0 ? '+' : '−') + won(Math.abs(s.carry)) + '</span></div>' : '') +
       '<div class="kv"><span class="k">일정에 묶인 돈</span><span class="v">' + won(s.bound) + '</span></div>' +
       (s.save > 0 ? '<div class="kv"><span class="k">미래 일정 대비 적립</span><span class="v">' + won(s.save) + '</span></div>' : '') +
+      (s.goal > 0 ? '<div class="kv"><span class="k">목표 저축</span><span class="v">' + won(s.goal) + '</span></div>' : '') +
       '<div class="kv"><span class="k">지금 자유롭게 쓸 수 있는 돈</span><span class="v' + (s.free < 0 ? '" style="color:var(--red)' : '') + '">' + (s.free < 0 ? '−' : '') + won(Math.abs(s.free)) + '</span></div>' +
       '<div class="divider"></div>' +
       '<div class="kv"><span class="k">충동소비</span><span class="v' + (s.impCount ? '" style="color:var(--red)' : '') + '">' + s.impCount + '회 · ' + won(s.impAmt) + '</span></div>' +
@@ -1938,6 +2584,13 @@
       out.push({ ic:'·', text:'몇 달 뒤 일정(<b>' + esc(s.fut.lastTitle) + '</b>까지 ' + won(s.fut.planTotal) + ')에 대비해 이번 달에 <b>' + won(s.save) + '</b>을 따로 뺐어. 이걸 그대로 모으면 일정이 있는 달마다 여윳돈 ' + won(s.fut.buffer) + '이 남아.' });
     }
 
+    /* 1-2. savings goals */
+    if (s.goal > 0){
+      var gnames = (s.goalPlans || []).filter(function(g){ return g.reserve > 0; })
+        .map(function(g){ return g.name; }).slice(0, 2).join(', ');
+      out.push({ ic:'🐷', text:'사고 싶은 것' + (gnames ? '(' + esc(gnames) + ')' : '') + '에 이번 달 <b>' + won(s.goal) + '</b>을 저축으로 뺐어. 그만큼 빼고 계산한 게 위 자유예산이야.' });
+    }
+
     /* 2. top category */
     if (cats.length){
       var top = cats[0];
@@ -1986,7 +2639,7 @@
     }
 
 
-    return out.slice(0, 6);
+    return out.slice(0, 7);
   }
 
   function shortComment(cat){
@@ -2019,6 +2672,7 @@
     state.deletingTx = null;
     state.editingTx = null;
     state.resetConfirm = false;
+    resetGoalDraft();
     q('#planForm').reset();
     q('#planErr').textContent = '';
     q('#txErr').textContent = '';
@@ -2477,6 +3131,36 @@
       if (act === 'edit-tx'){ startEditTx(id); return; }
       if (act === 'reset-yes'){ resetMonth(); return; }
       if (act === 'reset-no'){ state.resetConfirm = false; renderHome(); return; }
+      if (act === 'goal-edit'){ startEditGoal(id); return; }
+      if (act === 'goal-del'){ state.deletingGoal = id; state.depositingGoal = null; renderGoals(); return; }
+      if (act === 'goal-del-no'){ state.deletingGoal = null; renderGoals(); return; }
+      if (act === 'goal-del-yes'){ deleteGoal(id); return; }
+      if (act === 'goal-deposit'){
+        var gp = getGoals().filter(function(g){ return g.id === id; })[0];
+        if (!gp) return;
+        var gpl = goalPlan(gp, state.month);
+        state.depositingGoal = id;
+        state.deletingGoal = null;
+        state.goalErr = '';
+        state.goalDeposit = String(goalDepositPrefill(gpl));
+        renderGoals();
+        setTimeout(function(){
+          var box = q('#goalDepAmount');
+          if (box){
+            box.focus();
+            if (box.select) box.select();
+            box.scrollIntoView({ block:'center', behavior:'smooth' });
+          }
+        }, 40);
+        return;
+      }
+      if (act === 'goal-deposit-go'){ addGoalDeposit(id, state.goalDeposit); return; }
+      if (act === 'goal-deposit-cancel'){ state.depositingGoal = null; state.goalErr = ''; renderGoals(); return; }
+      if (act === 'goal-deposit-undo'){ clearGoalDeposit(id); return; }
+      if (act === 'goal-finish'){ finishGoal(id); return; }
+      if (act === 'goal-undone'){ unfinishGoal(id); return; }
+      if (act === 'goal-pause'){ setGoalPaused(id, true); return; }
+      if (act === 'goal-resume'){ setGoalPaused(id, false); return; }
       if (act === 'go-month'){
         var gm = t.dataset.month;
         if (gm && /^\d{4}-\d{2}$/.test(gm)){
@@ -2492,6 +3176,7 @@
           q('#txMemo').value = '';
           q('#planDate').value = '';
           q('#txDate').value = defaultDateFor(gm);
+          resetGoalDraft();
           render();
           window.scrollTo({ top:0, behavior:'auto' });
         }
@@ -2538,6 +3223,7 @@
       q('#txAmount').value = '';
       q('#txMemo').value = '';
       q('#txDate').value = defaultDateFor(state.month);
+      resetGoalDraft();
       render();
       return;
     }
@@ -2559,6 +3245,7 @@
       return;
     }
     if (e.target.closest('#txCancel')){ cancelTxEdit(); return; }
+    if (e.target.closest('#goalCancel')){ cancelGoalEdit(); return; }
     if (e.target.closest('#impToggle')){
       state.ledger.impulse = !state.ledger.impulse;
       renderLedgerForm();
@@ -2569,7 +3256,20 @@
   /* 실제로 쓴 돈: 다시 그려도 입력값이 남도록 state에 담아둔다 */
   document.addEventListener('input', function(e){
     var el = e.target;
-    if (!el || el.id !== 'cpAmount') return;
+    if (!el) return;
+    if (el.id === 'goalDepAmount'){
+      var gdigits = el.value.replace(/[^0-9]/g, '').slice(0, 9);
+      var gout = gdigits ? Number(gdigits).toLocaleString('ko-KR') : '';
+      if (gout !== el.value) el.value = gout;
+      state.goalDeposit = gdigits;
+      if (state.goalErr){
+        state.goalErr = '';
+        var ger = q('#goalDepErr');
+        if (ger) ger.textContent = '';
+      }
+      return;
+    }
+    if (el.id !== 'cpAmount') return;
     var digits = el.value.replace(/[^0-9]/g, '').slice(0, 9);
     var out = digits ? Number(digits).toLocaleString('ko-KR') : '';
     if (out !== el.value) el.value = out;
@@ -2593,9 +3293,14 @@
   bindAmount(q('#planAmount'));
   bindAmount(q('#allowInput'));
   bindAmount(q('#bufInput'));
+  bindAmount(q('#goalAmount'));
+  bindAmount(q('#goalInitial'));
 
   q('#planForm').addEventListener('submit', submitPlan);
   q('#txForm').addEventListener('submit', submitTx);
+  q('#goalForm').addEventListener('submit', submitGoal);
+  q('#goalAmount').addEventListener('input', renderGoalHint);
+  q('#goalInitial').addEventListener('input', renderGoalHint);
   q('#allowInput').addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); saveAllowance(); }
   });
@@ -2633,6 +3338,10 @@
     if (dEl.value && monthOf(dEl.value) !== state.planMonth) dEl.value = '';
     renderPlanMonthHint();
   });
+  q('#goalMonth').addEventListener('change', function(){
+    state.goalMonth = this.value;
+    renderGoalHint();
+  });
 
 
   /* ---------- account + real-time sync ---------- */
@@ -2647,6 +3356,7 @@
   var ID_DOMAIN = 'allowance.app';
   var MONTH_RE = /^\d{4}-\d{2}$/;
   var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_';
+  /* 사고 싶은 것 저축 목표는 달에 매이지 않아서 ap_goals 한 칸에 모아 둔다 */
 
   var sync = {
     available: false, auth: null, db: null, user: null, docRef: null, unsub: null,
@@ -2679,7 +3389,7 @@
 
   /* --- local <-> payload --- */
   function collectLocal(){
-    var out = { configs: {}, plans: {}, txs: {} };
+    var out = { configs: {}, plans: {}, txs: {}, goals: [] };
     var keys = [];
     try {
       for (var i = 0; i < localStorage.length; i++){
@@ -2710,12 +3420,14 @@
     out.defaultAllowance = Math.round(defaultAllowance());
     out.safetyBuffer = Math.round(safetyBuffer());
     out.carryoverEnabled = carryEnabled();
+    out.goals = getGoals();
     return out;
   }
 
   function coreOf(d){
     d = d || {};
-    var cfg = {}, pl = {}, tx = {};
+    var cfg = {}, pl = {}, tx = {}, gl = [];
+    if (Array.isArray(d.goals)) gl = d.goals.filter(function(g){ return g && g.id && g.targetMonth; });
     if (d.configs && typeof d.configs === 'object'){
       Object.keys(d.configs).forEach(function(m){
         if (MONTH_RE.test(m)){ var v = Math.round(num(d.configs[m])); if (v > 0) cfg[m] = v; }
@@ -2735,7 +3447,7 @@
       defaultAllowance: Math.round(num(d.defaultAllowance)) || DEF_ALLOWANCE,
       safetyBuffer: d.safetyBuffer == null ? 20000 : Math.round(num(d.safetyBuffer)),
       carryoverEnabled: d.carryoverEnabled == null ? true : (d.carryoverEnabled === false || d.carryoverEnabled === '0' || d.carryoverEnabled === 0 ? false : true),
-      configs: cfg, plans: pl, txs: tx
+      configs: cfg, plans: pl, txs: tx, goals: gl
     };
   }
 
@@ -2782,6 +3494,7 @@
         else if (k.indexOf(P_PLANS) === 0){ m = k.slice(P_PLANS.length); if (MONTH_RE.test(m) && core.plans[m] == null) lsDel(k); }
         else if (k.indexOf(P_TXS) === 0){ m = k.slice(P_TXS.length); if (MONTH_RE.test(m) && core.txs[m] == null) lsDel(k); }
       });
+      setGoals(core.goals);
       Object.keys(core.configs).forEach(function(m){ lsSet(KEYS.cfg(m), { allowance: core.configs[m] }); });
       Object.keys(core.plans).forEach(function(m){ lsSet(KEYS.plans(m), core.plans[m]); });
       Object.keys(core.txs).forEach(function(m){ lsSet(KEYS.txs(m), core.txs[m]); });
@@ -2806,6 +3519,7 @@
       configs: local.configs,
       plans: local.plans,
       txs: local.txs,
+      goals: local.goals,
       app: 'allowance-planner',
       version: 2
     };
