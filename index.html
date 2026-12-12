@@ -2662,12 +2662,17 @@
     var catTag = q('#catTag');
     var catChart = q('#catChart');
     var cats = Object.keys(s.byCat).map(function(k){
-      return { name:k, total:s.byCat[k].total, impulse:s.byCat[k].impulse };
+      return { name:k, total:s.byCat[k].total, impulse:s.byCat[k].impulse, fixedTotal:0 };
     });
-    /* 구독 같은 고정지출도 같은 카테고리에 합쳐서, 비중이 100%로 딱 맞게 보여준다 */
+    /* 구독 같은 고정지출도 같은 카테고리에 합쳐서, 비중이 100%로 딱 맞고 같은 이름이 두 번 나오지 않게 */
     Object.keys(s.fixedByCat || {}).forEach(function(k){
-      cats.push({ name:k, total:s.fixedByCat[k].total, impulse:0, fixed:true });
+      var hit = null;
+      for (var i = 0; i < cats.length; i++){ if (cats[i].name === k){ hit = cats[i]; break; } }
+      if (!hit){ hit = { name:k, total:0, impulse:0, fixedTotal:0 }; cats.push(hit); }
+      hit.total += s.fixedByCat[k].total;
+      hit.fixedTotal += s.fixedByCat[k].total;
     });
+    cats.forEach(function(c){ c.fixed = c.total > 0 && c.fixedTotal >= c.total; });
     cats.sort(function(a,b){ return b.total - a.total; });
 
     if (!cats.length){
@@ -2683,7 +2688,7 @@
         var impW = (c.total > 0 && c.impulse > 0) ? (c.impulse / c.total * 100) : 0;
         var pct = catBase > 0 ? (c.total / catBase * 100) : 0;
         return '<div class="catrow' + (c.fixed ? ' is-fixed' : '') + '">' +
-          '<div class="catlabel"><span class="n">' + esc(c.name) + (c.fixed ? ' <span class="p">고정</span>' : '') + '</span>' +
+          '<div class="catlabel"><span class="n">' + esc(c.name) + (c.fixedTotal > 0 ? ' <span class="p">고정</span>' : '') + '</span>' +
           '<span class="a">' + fmt(c.total) + '원<span class="p">' + pct.toFixed(0) + '%</span></span></div>' +
           '<div class="catbar"><span class="fill' + (c.fixed ? ' is-fixed' : '') + '" style="width:' + w.toFixed(1) + '%">' +
             (impW > 0 ? '<span class="impfill" style="width:' + impW.toFixed(1) + '%"></span>' : '') +
