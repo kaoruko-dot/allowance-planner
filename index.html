@@ -1651,6 +1651,11 @@
       out.push({ ic:'·', tone: s.free < 0 ? 'warn' : '', text: t });
     }
 
+    /* 1-1. money set aside for future months */
+    if (s.save > 0){
+      out.push({ ic:'·', text:'몇 달 뒤 일정(<b>' + esc(s.fut.lastTitle) + '</b>까지 ' + won(s.fut.planTotal) + ')에 대비해 이번 달에 <b>' + won(s.save) + '</b>을 따로 뺐어. 이걸 그대로 모으면 일정이 있는 달마다 여윳돈 ' + won(s.fut.buffer) + '이 남아.' });
+    }
+
     /* 2. top category */
     if (cats.length){
       var top = cats[0];
@@ -1698,10 +1703,6 @@
       out.push({ ic:'·', text:'남은 일정 ' + s.planCount + '건에 <b>' + won(s.bound) + '</b>이 묶여 있어. 그걸 빼고 계산한 자유 예산이 위 숫자야.' });
     }
 
-    /* 7. future months */
-    if (s.save > 0){
-      out.push({ ic:'·', text:'미래 일정(<b>' + esc(s.fut.lastTitle) + '</b>까지 ' + won(s.fut.planTotal) + ')에 대비해 이번 달에 <b>' + won(s.save) + '</b>을 따로 빼뒀어. 그대로 모으면 매달 여윳돈 ' + won(s.fut.buffer) + '을 남기고 소화할 수 있어.' });
-    }
 
     return out.slice(0, 6);
   }
