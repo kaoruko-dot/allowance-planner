@@ -174,6 +174,19 @@
   .btn[disabled]{opacity:.5}
   .sheet .formerr:not(:empty){margin-bottom:10px}
 
+  /* ---------- 시작 예산 (현재 내 예산) 시트 ---------- */
+  .startpreview{
+    margin:11px 0 0;padding:10px 11px;background:var(--surface-2);border-radius:11px;
+    font-size:11.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all;
+  }
+  .startpreview b{color:var(--green);font-weight:700}
+  .sheet .row2 .ahint{margin-top:6px}
+  .sheet .ahint b{color:var(--ink-2);font-weight:700}
+  .startnow{
+    display:flex;align-items:baseline;gap:6px;margin-bottom:8px;
+  }
+  .startnow .sn-k{font-size:11.5px;color:var(--ink-3)}
+
   /* ---------- cards ---------- */
   .card{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
@@ -731,7 +744,7 @@
               <span class="pseg pseg-free" id="segFree"></span>
             </div>
             <ul class="pblist">
-              <li><span class="dot d-allow"></span><span class="k">이번 달 용돈</span><span class="v num" id="rowAllow">100,000원</span></li>
+              <li id="rowAllowLi"><span class="dot d-allow"></span><span class="k" id="rowAllowK">이번 달 용돈</span><span class="v num" id="rowAllow">100,000원</span></li>
               <li id="rowCarryLi"><span class="dot d-carry"></span><span class="k">전월 이월</span><span class="v num muted" id="rowCarry">0원</span></li>
               <li id="rowExtraLi"><span class="dot d-extra"></span><span class="k">추가 수입</span><span class="v num" id="rowExtra">0원</span></li>
               <li><span class="dot d-spend"></span><span class="k">실제 지출</span><span class="v num" id="rowSpend">0원</span></li>
@@ -756,7 +769,7 @@
         <div class="col">
           <div class="card">
             <h2 class="sec-title"><span id="allowTitle">12월 용돈</span> <span class="tag" id="allowTag">기본 100,000원</span></h2>
-            <p class="hint">이번 달만 다르게 받았으면 여기서 바꿔줘.</p>
+            <p class="hint" id="allowHint">이번 달만 다르게 받았으면 여기서 바꿔줘.</p>
             <div class="field" style="margin-bottom:9px">
               <div class="settingrow">
                 <div class="amtwrap">
@@ -770,6 +783,13 @@
               <input type="checkbox" id="allowDefault">
               <span>앞으로 모든 달의 기본 용돈도 이 금액으로 바꿀게</span>
             </label>
+            <div class="settingrow" style="margin-top:14px">
+              <div>
+                <p class="set-k">현재 내 예산 (지금 가진 돈)</p>
+                <p class="set-d" id="startBudgetDesc">아직 안 정했어. 지금 가진 돈으로 이번 달을 시작해</p>
+              </div>
+              <button type="button" class="mini" id="startBudgetBtn">설정</button>
+            </div>
             <div class="dangerzone" id="dangerZone">
               <button class="linkbtn" id="resetMonth">이번 달 기록 모두 지우기</button>
             </div>
@@ -1127,6 +1147,61 @@
     </button>
   </div>
 </nav>
+
+<!-- ============ 시작 예산 (현재 내 예산) ============ -->
+<div class="sheetwrap" id="startSheet" hidden>
+  <div class="sheetback" data-start-close aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="sheethead">
+      <span class="seal sm" aria-hidden="true">₩</span>
+      <div>
+        <h2 id="startTitle">현재 내 예산 설정</h2>
+        <p>지금 가진 돈부터 시작하면 통장이 딱 맞아.</p>
+      </div>
+      <button class="xbtn" type="button" data-start-close aria-label="닫기">✕</button>
+    </div>
+    <form id="startForm" novalidate>
+      <div class="field">
+        <label for="startAmount">지금 가지고 있는 돈 (현재 내 예산)</label>
+        <div class="amtwrap">
+          <input class="inp" id="startAmount" inputmode="numeric" autocomplete="off" placeholder="예: 50,000" aria-label="지금 가지고 있는 돈">
+          <span class="unit">원</span>
+        </div>
+        <div class="chips" id="startChips">
+          <button type="button" class="chipbtn" data-start-add="10000">+1만</button>
+          <button type="button" class="chipbtn" data-start-add="50000">+5만</button>
+          <button type="button" class="chipbtn" data-start-add="100000">+10만</button>
+          <button type="button" class="chipbtn clear" data-start-add="clear">초기화</button>
+        </div>
+        <p class="ahint" style="margin-top:8px">없으면 0원. 이 금액이 <b>이번 달 예산</b>이 돼 — 이번 달 용돈은 여기에 더하지 않아.</p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="startMonthly">매달 받는 용돈</label>
+          <div class="amtwrap">
+            <input class="inp" id="startMonthly" inputmode="numeric" autocomplete="off" aria-label="매달 받는 용돈">
+            <span class="unit">원</span>
+          </div>
+          <p class="ahint">다음 달부터 매달 들어와</p>
+        </div>
+        <div class="field">
+          <label for="startBuffer">남겨둘 여윳돈 기준</label>
+          <div class="amtwrap">
+            <input class="inp" id="startBuffer" inputmode="numeric" autocomplete="off" aria-label="남겨둘 여윳돈 기준">
+            <span class="unit">원</span>
+          </div>
+          <p class="ahint">일정 있는 달에 남길 돈</p>
+        </div>
+      </div>
+      <p class="startpreview" id="startPreview"></p>
+      <p class="formerr" id="startErr" aria-live="polite"></p>
+      <button class="btn" type="submit" id="startSubmit">이대로 시작하기</button>
+      <button class="btn ghost" type="button" id="startDefault">기본값(10만 원)으로 시작</button>
+      <p class="ahint" style="margin-top:10px">나중에 통장 화면의 <b>현재 내 예산</b>에서 언제든 고칠 수 있어.</p>
+    </form>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1149,7 +1224,9 @@
     plans: function(m){ return 'ap_plans_' + m; },
     txs: function(m){ return 'ap_txs_' + m; },
     goals: 'ap_goals',
-    fixed: 'ap_fixed'
+    fixed: 'ap_fixed',
+    start: 'ap_start',
+    startPrompted: 'ap_start_prompted'
   };
 
   function pad(n){ return String(n).padStart(2,'0'); }
@@ -1285,6 +1362,9 @@
     return v > 0 ? v : DEF_ALLOWANCE;
   }
   function allowanceFor(m){
+    /* 시작 예산으로 시작한 달은 그 금액이 곧 그 달의 예산이다 */
+    var st = startBudgetFor(m);
+    if (st) return st.amount;
     var cfg = lsJSON(KEYS.cfg(m), null);
     if (cfg && cfg.allowance != null && num(cfg.allowance) > 0) return num(cfg.allowance);
     return defaultAllowance();
@@ -1299,6 +1379,52 @@
   }
   function setPlans(m, arr){ lsSet(KEYS.plans(m), arr); }
   function setTxs(m, arr){ lsSet(KEYS.txs(m), arr); }
+
+  /* ---------- 시작 예산 (지금 가지고 있는 돈) ----------
+     ap_start 한 칸에 { month, amount } 로 둔다. 그 달은 '매달 용돈' 대신 이 금액이
+     그 달의 예산이 된다 (용돈을 또 더하면 두 번 세는 셈이라). 그 다음 달부터는
+     매달 용돈 + 그 달에 남은 돈이 이월로 들어온다. */
+  function startBudget(){
+    var v = lsJSON(KEYS.start, null);
+    if (!v || typeof v !== 'object') return null;
+    var m = String(v.month == null ? '' : v.month);
+    if (!/^\d{4}-\d{2}$/.test(m)) return null;
+    var a = Math.round(num(v.amount));
+    if (!(a >= 0)) return null;
+    return { month: m, amount: a, cut: v.cut !== false };
+  }
+  function setStartBudget(m, amount){
+    m = String(m == null ? '' : m);
+    if (!/^\d{4}-\d{2}$/.test(m)) return;
+    var a = Math.round(num(amount));
+    if (!(a >= 0)) a = 0;
+    lsSet(KEYS.start, { month: m, amount: a, cut: true, setAt: TODAY });
+  }
+  function clearStartBudget(){ lsDel(KEYS.start); }
+  /* 그 달이 시작 예산으로 시작한 달이면 그 기록을 돌려준다 */
+  function startBudgetFor(m){
+    var st = startBudget();
+    return (st && st.month === m) ? st : null;
+  }
+  /* 이 기기에 용돈 통장 기록이 하나라도 있는지 (처음 쓰는 사람인지) */
+  function hasAnyData(){
+    if (startBudget()) return true;
+    try { if (getGoals().length || getFixed().length) return true; } catch(e){}
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf('ap_txs_') === 0 || k.indexOf('ap_plans_') === 0){
+          var arr = lsJSON(k, null);
+          if (Array.isArray(arr) && arr.length) return true;
+        } else if (k.indexOf('ap_cfg_') === 0){
+          var cfg = lsJSON(k, null);
+          if (cfg && num(cfg.allowance) > 0) return true;
+        }
+      }
+    } catch(e){}
+    return false;
+  }
 
   /* ---------- 매달 고정지출 (구독 등) ----------
      한 칸(ap_fixed)에 모아 두고, 달마다 startMonth ~ endMonth 사이면 알아서 들어간다.
@@ -1425,6 +1551,11 @@
     try {
       getFixed().forEach(function(f){ note(f.startMonth, true); });
     } catch(e){}
+    /* 시작 예산을 넣은 달도 기록이 있는 달이다 */
+    try {
+      var st = startBudget();
+      if (st) note(st.month, true);
+    } catch(e){}
     return found;
   }
 
@@ -1432,7 +1563,12 @@
      기록이 없는 달이나 첫 달보다 앞선 달은 0원으로 보고, 가짜 돈이 쌓이지 않게 한다. */
   function carryInto(m){
     if (!carryEnabled()) return 0;
+    var st = startBudget();
+    /* 시작 예산을 넣은 달은 '지금 가진 돈'에서 새로 시작한 것이라
+       그 앞 달의 남은 돈을 끌고 오지 않는다 (같은 돈을 두 번 세지 않게) */
+    if (st && st.cut && st.month === m) return 0;
     var start = firstRecordedMonth();
+    if (st && st.cut && st.month < m && (!start || start < st.month)) start = st.month;
     if (!start || start >= m) return 0;
     var acc = 0, cur = start, guard = 0;
     while (cur < m && guard++ < 600){
@@ -1569,6 +1705,7 @@
     });
 
     var fixedSpend = fixedSpendFor(m);
+    var st = startBudgetFor(m);
     var carry = carryInto(m);
     var budget = allowance + extraIncome + carry;
     var fut = futureAnalysis(m);
@@ -1578,6 +1715,7 @@
     return {
       month: m,
       allowance: allowance,
+      start: st ? st.amount : null,
       extraIncome: extraIncome,
       allIncome: allIncome,
       carry: carry,
@@ -2193,6 +2331,8 @@
     segS.classList.toggle('is-over', free < 0);
 
     q('#rowAllow').textContent = won(s.allowance);
+    var rowAllowK = q('#rowAllowK');
+    if (rowAllowK) rowAllowK.textContent = (s.start != null) ? '시작 예산 (지금 가진 돈)' : '이번 달 용돈';
     var rowCarry = q('#rowCarry');
     if (rowCarry){
       rowCarry.textContent = (s.carry > 0 ? '+' : (s.carry < 0 ? '−' : '')) + won(Math.abs(s.carry));
@@ -2273,9 +2413,24 @@
     }).join('');
 
     // allowance tag
-    q('#allowTitle').textContent = Number(state.month.split('-')[1]) + '월 용돈';
-    q('#allowTag').textContent = '기본 ' + won(defaultAllowance());
+    var startView = (s.start != null);
+    q('#allowTitle').textContent = Number(state.month.split('-')[1]) + '월 ' + (startView ? '시작 예산' : '용돈');
+    q('#allowTag').textContent = startView ? '지금 가진 돈' : '기본 ' + won(defaultAllowance());
     q('#allowInput').value = fmt(s.allowance);
+    var allowHint = q('#allowHint');
+    if (allowHint){
+      allowHint.innerHTML = startView
+        ? '지금 가지고 있는 돈이야. 고치면 이번 달 예산이 그 금액으로 바뀌어.'
+        : '이번 달만 다르게 받았으면 여기서 바꿔줘.';
+    }
+    var sbAll = startBudget();
+    var sbDesc = q('#startBudgetDesc'), sbBtn = q('#startBudgetBtn');
+    if (sbDesc){
+      sbDesc.textContent = sbAll
+        ? monthTitle(sbAll.month) + ' 시작 예산 ' + won(sbAll.amount)
+        : '아직 안 정했어. 지금 가진 돈으로 이번 달을 시작해';
+    }
+    if (sbBtn) sbBtn.textContent = sbAll ? '고치기' : '설정';
 
     // 여윳돈 기준
     var buf = s.fut.buffer;
@@ -2290,9 +2445,23 @@
     var gprev = q('#goalPreviewHome');
     if (gprev) gprev.innerHTML = goalPreviewHtml(s);
 
-    // 예산 안내 문구는 이제 쓰지 않아
-    q('#pbNote').hidden = true;
-    q('#pbNote').textContent = '';
+    // 시작 예산 안내 (왜 자유예산이 이 금액인지 통장 안에서 바로 보이게)
+    var pbNote = q('#pbNote');
+    var sb = startBudget();
+    if (pbNote){
+      if (sb && state.month === sb.month){
+        pbNote.hidden = false;
+        pbNote.textContent = '이번 달은 지금 가진 돈 ' + won(sb.amount) + '으로 시작했어. ' +
+          '이번 달 용돈 ' + won(defaultAllowance()) + '은 더하지 않았어. ' +
+          monthTitle(addMonths(sb.month, 1)) + '부터 매달 용돈 ' + won(defaultAllowance()) + '이 들어와.';
+      } else if (sb && state.month > sb.month){
+        pbNote.hidden = false;
+        pbNote.textContent = monthTitle(sb.month) + '에 시작 예산 ' + won(sb.amount) + '으로 시작했어 · 매달 용돈 ' + won(defaultAllowance());
+      } else {
+        pbNote.hidden = true;
+        pbNote.textContent = '';
+      }
+    }
 
     // upcoming plans
     var upcoming = s.plans.filter(function(p){ return !p.done && !p.skipped; }).slice().sort(function(a,b){
@@ -3098,6 +3267,103 @@
     }).join('');
   }
 
+  /* ---------- 시작 예산 시트 (현재 내 예산) ---------- */
+  function startPreviewHtml(amount, monthly){
+    var m = THIS_MONTH;
+    return '이번 달(' + monthTitle(m) + ') 예산은 <b>' + won(amount) + '</b>이야. ' +
+      monthTitle(addMonths(m, 1)) + '부터는 매달 용돈 <b>' + won(monthly) + '</b>에 ' +
+      '이번 달 남은 돈이 더해져.';
+  }
+  function renderStartPreview(){
+    var p = q('#startPreview');
+    if (!p) return;
+    var raw = String(q('#startAmount').value || '').trim();
+    var monthly = Math.round(num(q('#startMonthly').value));
+    if (!(monthly > 0)) monthly = defaultAllowance();
+    if (raw === ''){
+      p.innerHTML = '지금 가진 돈을 넣으면 그 금액이 이번 달 예산이 돼. ' +
+        monthTitle(addMonths(THIS_MONTH, 1)) + '부터는 매달 용돈 <b>' + won(monthly) + '</b>에 이번 달 남은 돈이 더해져.';
+      return;
+    }
+    p.innerHTML = startPreviewHtml(Math.round(num(raw)), monthly);
+  }
+  function openStartSheet(){
+    var sheet = q('#startSheet');
+    if (!sheet) return;
+    var st = startBudget();
+    q('#startAmount').value = st ? fmt(st.amount) : '';
+    q('#startAmount').placeholder = '예: 50,000';
+    q('#startMonthly').value = fmt(defaultAllowance());
+    q('#startBuffer').value = fmt(safetyBuffer());
+    q('#startErr').textContent = '';
+    q('#startTitle').textContent = st ? '현재 내 예산 고치기' : '현재 내 예산 설정';
+    q('#startSubmit').textContent = st ? '이 금액으로 고치기' : '이대로 시작하기';
+    var defBtn = q('#startDefault');
+    if (defBtn) defBtn.textContent = '기본값(' + won(defaultAllowance()) + ')으로 시작';
+    renderStartPreview();
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){
+      var el = q('#startAmount');
+      if (!el) return;
+      try { el.focus({ preventScroll: true }); if (el.select) el.select(); } catch(e){}
+    }, 140);
+  }
+  function closeStartSheet(){
+    var sheet = q('#startSheet');
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+    lsSet(KEYS.startPrompted, '1');
+  }
+  function submitStart(e){
+    if (e) e.preventDefault();
+    var err = q('#startErr');
+    if (!err) return;
+    var rawAmt = String(q('#startAmount').value || '').trim();
+    var amount = rawAmt === '' ? 0 : Math.round(num(rawAmt));
+    var monthly = Math.round(num(q('#startMonthly').value));
+    var buf = Math.round(num(q('#startBuffer').value));
+    if (rawAmt !== '' && !(amount >= 0)){ err.textContent = '지금 가진 돈은 0원 이상으로 입력해줘.'; q('#startAmount').focus(); return; }
+    if (amount < 0){ err.textContent = '지금 가진 돈은 0원 이상으로 입력해줘.'; q('#startAmount').focus(); return; }
+    if (!(monthly > 0)){ err.textContent = '매달 받는 용돈을 입력해줘.'; q('#startMonthly').focus(); return; }
+    if (!(buf >= 0)) buf = 0;
+    err.textContent = '';
+    var m = THIS_MONTH;
+    setStartBudget(m, amount);
+    lsSet(KEYS.def, String(monthly));
+    lsSet(KEYS.buf, String(buf));
+    /* 시작 예산이 그 달의 예산이니, 그 달에 따로 잡아둔 용돈은 정리한다 */
+    lsDel(KEYS.cfg(m));
+    lsSet(KEYS.startPrompted, '1');
+    closeStartSheet();
+    state.month = m;
+    state.planMonth = m;
+    state.tab = 'home';
+    state.completing = null; state.editingPlan = null; state.deletingPlan = null;
+    state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
+    q('#txAmount').value = '';
+    q('#txMemo').value = '';
+    q('#txDate').value = defaultDateFor(m);
+    resetGoalDraft();
+    resetFixedDraft();
+    render();
+    window.scrollTo({ top:0, behavior:'auto' });
+    toast('지금 가진 돈 ' + won(amount) + '으로 시작했어 · 다음 달부터 매달 ' + won(monthly));
+  }
+  /* 처음 시작하는 사람에게 한 번만 물어본다 */
+  function maybePromptStart(){
+    try {
+      if (startBudget()) return;
+      if (hasAnyData()) return;
+      if (lsGet(KEYS.startPrompted, '') === '1') return;
+      setTimeout(function(){
+        var sheet = q('#startSheet');
+        if (sheet && sheet.hidden){ try { openStartSheet(); } catch(e){} }
+      }, 700);
+    } catch(e){}
+  }
+
   /* ---------- actions: month & tabs ---------- */
   function shiftMonth(delta){
     var p = state.month.split('-').map(Number);
@@ -3131,6 +3397,16 @@
       return;
     }
     var m = state.month;
+    if (startBudgetFor(m)){
+      setStartBudget(m, raw);
+      if (q('#allowDefault').checked){
+        lsSet(KEYS.def, String(raw));
+        q('#allowDefault').checked = false;
+      }
+      toast(monthTitle(m) + ' 시작 예산을 ' + won(raw) + '으로 저장했어');
+      render();
+      return;
+    }
     var base = defaultAllowance();
     if (raw === base) lsDel(KEYS.cfg(m));
     else lsSet(KEYS.cfg(m), { allowance: raw });
@@ -3699,6 +3975,23 @@
     if (e.target.closest('#txCancel')){ cancelTxEdit(); return; }
     if (e.target.closest('#goalCancel')){ cancelGoalEdit(); return; }
     if (e.target.closest('#fixedCancel')){ closeFixedForm(); return; }
+    if (e.target.closest('#startBudgetBtn')){ openStartSheet(); return; }
+    if (e.target.closest('[data-start-close]')){ closeStartSheet(); return; }
+    if (e.target.closest('#startDefault')){
+      var sDef = q('#startAmount');
+      sDef.value = fmt(defaultAllowance());
+      renderStartPreview();
+      submitStart();
+      return;
+    }
+    var sAdd = e.target.closest('[data-start-add]');
+    if (sAdd){
+      var sInp = q('#startAmount');
+      if (sAdd.dataset.startAdd === 'clear'){ sInp.value = ''; renderStartPreview(); return; }
+      sInp.value = fmt(num(sInp.value) + Number(sAdd.dataset.startAdd));
+      renderStartPreview();
+      return;
+    }
     if (e.target.closest('#impToggle')){
       state.ledger.impulse = !state.ledger.impulse;
       renderLedgerForm();
@@ -3749,6 +4042,16 @@
   bindAmount(q('#goalAmount'));
   bindAmount(q('#goalInitial'));
   bindAmount(q('#fixedAmount'));
+  bindAmount(q('#startAmount'));
+  bindAmount(q('#startMonthly'));
+  bindAmount(q('#startBuffer'));
+
+  q('#startForm').addEventListener('submit', submitStart);
+  q('#startAmount').addEventListener('input', renderStartPreview);
+  q('#startMonthly').addEventListener('input', renderStartPreview);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' || e.key === 'Esc') closeStartSheet();
+  });
 
   q('#planForm').addEventListener('submit', submitPlan);
   q('#txForm').addEventListener('submit', submitTx);
@@ -3810,7 +4113,7 @@
   };
   var ID_DOMAIN = 'allowance.app';
   var MONTH_RE = /^\d{4}-\d{2}$/;
-  var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_', P_FIXED = 'ap_fixed';
+  var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_', P_FIXED = 'ap_fixed', P_START = 'ap_start';
   /* 사고 싶은 것 저축 목표는 달에 매이지 않아서 ap_goals 한 칸에 모아 둔다 */
 
   var sync = {
@@ -3877,12 +4180,13 @@
     out.carryoverEnabled = carryEnabled();
     out.goals = getGoals();
     out.fixed = getFixed();
+    out.start = startBudget();
     return out;
   }
 
   function coreOf(d){
     d = d || {};
-    var cfg = {}, pl = {}, tx = {}, gl = [], fx = [];
+    var cfg = {}, pl = {}, tx = {}, gl = [], fx = [], st = null;
     if (Array.isArray(d.goals)) gl = d.goals.filter(function(g){ return g && g.id && g.targetMonth; });
     if (d.configs && typeof d.configs === 'object'){
       Object.keys(d.configs).forEach(function(m){
@@ -3900,11 +4204,18 @@
       });
     }
     if (Array.isArray(d.fixed)) fx = d.fixed.map(normalizeFixed).filter(function(f){ return !!f; });
+    if (d.start && typeof d.start === 'object' && MONTH_RE.test(String(d.start.month || ''))){
+      st = {
+        month: String(d.start.month),
+        amount: Math.max(0, Math.round(num(d.start.amount))),
+        cut: d.start.cut !== false
+      };
+    }
     return {
       defaultAllowance: Math.round(num(d.defaultAllowance)) || DEF_ALLOWANCE,
       safetyBuffer: d.safetyBuffer == null ? 20000 : Math.round(num(d.safetyBuffer)),
       carryoverEnabled: d.carryoverEnabled == null ? true : (d.carryoverEnabled === false || d.carryoverEnabled === '0' || d.carryoverEnabled === 0 ? false : true),
-      configs: cfg, plans: pl, txs: tx, goals: gl, fixed: fx
+      configs: cfg, plans: pl, txs: tx, goals: gl, fixed: fx, start: st
     };
   }
 
@@ -3953,6 +4264,12 @@
       });
       setGoals(core.goals);
       setFixed(core.fixed);
+      var rs = core.start, ls0 = startBudget();
+      if (!rs){
+        if (ls0) lsDel(KEYS.start);
+      } else if (!ls0 || ls0.month !== rs.month || ls0.amount !== rs.amount || ls0.cut !== rs.cut){
+        lsSet(KEYS.start, { month: rs.month, amount: rs.amount, cut: rs.cut, setAt: TODAY });
+      }
       Object.keys(core.configs).forEach(function(m){ lsSet(KEYS.cfg(m), { allowance: core.configs[m] }); });
       Object.keys(core.plans).forEach(function(m){ lsSet(KEYS.plans(m), core.plans[m]); });
       Object.keys(core.txs).forEach(function(m){ lsSet(KEYS.txs(m), core.txs[m]); });
@@ -3979,8 +4296,9 @@
       txs: local.txs,
       goals: local.goals,
       fixed: local.fixed,
+      start: local.start,
       app: 'allowance-planner',
-      version: 3
+      version: 4
     };
     try { payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp(); }
     catch(e){ payload.updatedAt = new Date(); }
@@ -4258,6 +4576,11 @@
       else toast('@' + (sync.username || syncLocalOf(email)) + ' 계정으로 로그인했어');
       renderAuthSheet();
       setSyncPill();
+      /* 새 계정: 아직 아무 기록도 없으면 지금 가진 돈부터 물어본다 */
+      if (kind === 'signup' && !startBudget() && !hasAnyData()){
+        closeAuthSheet();
+        setTimeout(function(){ openStartSheet(); }, 320);
+      }
     }).catch(function(err){
       setAuthBusy(false);
       errEl.textContent = authErrorText(err);
@@ -4349,6 +4672,7 @@
   render();
   bindAuth();
   initSync();
+  maybePromptStart();
 })();
 </script>
 </body>
