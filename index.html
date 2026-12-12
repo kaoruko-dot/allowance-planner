@@ -2313,7 +2313,7 @@
     var plans = getPlans(fromMonth);
     var i = plans.findIndex(function(p){ return p.id === tx.planId; });
     if (i < 0) return '';
-    var moved = Object.assign({}, plans[i], { done:true, txId:tx.id, date:tx.date, doneCat:tx.category });
+    var moved = Object.assign({}, plans[i], { done:true, txId:tx.id, doneTxId:tx.id, date:tx.date, doneCat:tx.category, actualAmount:num(tx.amount) });
     if (fromMonth === toMonth){
       plans[i] = moved;
       setPlans(fromMonth, plans);
@@ -2339,7 +2339,7 @@
     /* 수입으로 바꾸면 일정 지출 기록으로는 둘 수 없어서 일정을 다시 미완료로 돌려둔다 */
     if (updated.planId && updated.type === 'income'){
       setPlans(fromMonth, getPlans(fromMonth).map(function(p){
-        return p.id === updated.planId ? Object.assign({}, p, { done:false, txId:null, doneCat:null }) : p;
+        return p.id === updated.planId ? Object.assign({}, p, { done:false, txId:null, doneTxId:null, doneCat:null, actualAmount:null }) : p;
       }));
       updated.planId = null;
       note += ' · 연결돼 있던 일정은 다시 미완료로 돌렸어';
@@ -2421,7 +2421,7 @@
     }
     if (alsoPlan && tx.planId){
       var plans = getPlans(m).map(function(p){
-        return p.id === tx.planId ? Object.assign({}, p, { done:false, txId:null, doneCat:null }) : p;
+        return p.id === tx.planId ? Object.assign({}, p, { done:false, txId:null, doneTxId:null, doneCat:null, actualAmount:null }) : p;
       });
       setPlans(m, plans);
     }
