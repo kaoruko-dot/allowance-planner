@@ -190,7 +190,12 @@
 
   /* ---------- 사용법 (헤더 버튼 · 1분 튜토리얼 · 기능별 안내) ---------- */
   .rowbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-  .rowbar .monthbar{align-self:center;min-width:0}
+  .rowbar .monthbar{align-self:center;flex:0 1 auto;min-width:0;overflow:hidden}
+  .rowbar .monthbar .mnav{flex:0 0 auto}
+  .rowbar .monthbar .mlabel{
+    flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rowbar .monthbar .today{flex:0 0 auto;white-space:nowrap}
   .helpbtn{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
     background:var(--surface);border:1px solid var(--green);border-radius:999px;
@@ -203,9 +208,20 @@
     display:grid;place-items:center;font-size:10px;font-weight:700;line-height:1;
   }
   @media (prefers-color-scheme: dark){ .helpbtn .hb-q{color:#0C1310} }
-  @media (max-width:374px){
+  @media (max-width:400px){
+    .rowbar{gap:6px}
+    .rowbar .monthbar{padding:3px}
+    .rowbar .monthbar .mnav{width:32px}
+    .rowbar .monthbar .mlabel{font-size:14px}
+    .rowbar .monthbar .today{font-size:11px;padding:6px 9px;margin-left:0}
     .helpbtn{padding:6px 9px;font-size:11px;gap:4px}
-    .mlabel{min-width:104px;font-size:14px}
+  }
+  @media (max-width:344px){
+    .rowbar .monthbar .mnav{width:28px}
+    .rowbar .monthbar .mlabel{font-size:13px}
+    .rowbar .monthbar .today{font-size:10.5px;padding:5px 7px}
+    .helpbtn .hb-q{display:none}
+    .helpbtn{padding:6px 8px}
   }
 
   .tourhead{margin-bottom:11px}
