@@ -864,11 +864,11 @@
           <div class="card">
             <h2 class="sec-title">모으는 중인 목표 <span class="tag" id="goalTag">0개</span></h2>
             <div class="sumband">
-              <span>이번 달 목표 저축</span>
+              <span>이번 달 넣은 저축</span>
               <b class="num" id="goalReserve">0원</b>
             </div>
             <ul class="goallist" id="goalList"></ul>
-            <p class="hint" id="goalReserveNote" style="margin:11px 0 0">목표 저축으로 잡힌 돈은 <b>자유롭게 쓸 수 있는 돈</b>에서 빠져. 이번 달에 실제로 넣은 돈만큼은 다음 달로 이월되지 않아.</p>
+            <p class="hint" id="goalReserveNote" style="margin:11px 0 0">'이번 달 저축 넣기'로 <b>실제로 넣은 돈만</b> <b>자유롭게 쓸 수 있는 돈</b>에서 빠져. 매달 넣을 돈은 얼마씩 넣으면 되는지 알려주는 금액이라, 넣기 전에는 예산이 그대로야. 넣은 돈은 다음 달로 이월되지 않아.</p>
           </div>
         </div>
       </div>
@@ -1489,8 +1489,9 @@
      monthsLeft       : 이번 달을 포함해 목표 달까지 남은 개월 수 (최소 1)
      monthlyTarget    : 남은 금액을 남은 개월로 고르게 나눈 '매달 넣을 돈' (올림)
      depositedThisMonth: 이번 달에 이미 넣은 돈
-     reserve          : 이 달 예산에서 미리 빼둘 돈 = 이번 달에 실제로 넣은 돈 + 아직 넣어야 할 돈
-                        (넣은 돈을 두 번 빼지 않도록 max(monthlyTarget, deposited)가 된다) */
+     reserve          : 이 달 자유예산에서 빼둘 돈 = 이번 달에 저축으로 실제로 넣은 돈
+                        (아직 안 넣었으면 0원. '매달 넣을 돈'은 얼마씩 넣으면 되는지 알려주는 값일 뿐,
+                         넣기 전에 미리 빼두지 않는다) */
   function goalPlan(g, m){
     var depositedThisMonth = num((g.deposits || {})[m]);
     var savedBefore = goalSavedBefore(g, m);
@@ -1509,7 +1510,7 @@
       remainingAtStart: remainingAtStart,
       monthlyTarget: monthlyTarget,
       remainingToSaveThisMonth: remainingToSaveThisMonth,
-      reserve: depositedThisMonth + remainingToSaveThisMonth,
+      reserve: depositedThisMonth,
       monthsLeft: monthGap(m, g.targetMonth) + 1,
       active: active, done: !!g.done, paused: !!g.paused,
       startMonth: g.startMonth, createdAt: g.createdAt, doneAt: g.doneAt || null
@@ -1754,7 +1755,7 @@
     setGoals(goals);
     state.depositingGoal = null;
     render();
-    toast(on ? '잠깐 쉬어갈게 · 이번 달 목표 저축에서 빼뒀어' : '다시 시작할게 · 매달 넣을 돈을 다시 계산했어');
+    toast(on ? '잠깐 쉬어갈게 · 이번 달은 넣지 않아도 돼' : '다시 시작할게 · 매달 넣을 돈을 다시 계산했어');
   }
   function deleteGoal(id){
     var goals = getGoals();
@@ -1782,8 +1783,8 @@
     }).join('') + '</ul>';
     h += '<p class="hint" style="margin:9px 0 0">' +
       (s.goal > 0
-        ? '이번 달은 목표 저축으로 <b>' + won(s.goal) + '</b>이 빠져 있어.'
-        : '이번 달에 목표로 뺄 돈은 없어.') + '</p>';
+        ? '이번 달은 저축으로 넣은 <b>' + won(s.goal) + '</b>이 자유예산에서 빠져 있어.'
+        : '아직 이번 달 저축을 안 넣었어. 넣은 만큼만 자유예산에서 빠져.') + '</p>';
     return h;
   }
   function renderGoals(){
