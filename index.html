@@ -109,6 +109,61 @@
     background:var(--green-soft);border-radius:999px;padding:6px 11px;margin-left:2px;
   }
 
+
+  /* ---------- sync pill ---------- */
+  .brandtext p{word-break:keep-all;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+  .syncpill{
+    margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:7px 11px;font-size:11.5px;font-weight:600;color:var(--ink-2);
+    max-width:56vw;min-width:0;white-space:nowrap;box-shadow:var(--shadow);
+  }
+  .syncpill .sqdot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
+  .syncpill .lbl{overflow:hidden;text-overflow:ellipsis}
+  .syncpill[data-state="ok"]{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+  .syncpill[data-state="ok"] .sqdot{background:var(--green)}
+  .syncpill[data-state="syncing"] .sqdot{background:var(--amber);animation:sqpulse 1s ease-in-out infinite}
+  .syncpill[data-state="error"]{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+  .syncpill[data-state="error"] .sqdot{background:var(--red)}
+  @keyframes sqpulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){ .syncpill .sqdot{animation:none} }
+  @media (max-width:380px){ .syncpill{padding:6px 9px;font-size:11px} }
+
+  /* ---------- auth sheet ---------- */
+  .sheetwrap{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
+  .sheetback{position:absolute;inset:0;background:rgba(12,19,16,.45)}
+  .sheet{
+    position:relative;width:100%;max-width:460px;background:var(--surface);
+    border:1px solid var(--line);border-bottom:0;border-left:5px solid var(--green);
+    border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 44px -22px rgba(0,0,0,.55);max-height:92vh;overflow:auto;
+    animation:sheetUp .22s cubic-bezier(.2,.9,.3,1) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(16px);opacity:.5}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .sheet{animation:none} }
+  @media (min-width:560px){ .sheetwrap{align-items:center;padding:16px} .sheet{border-radius:20px;border-bottom:1px solid var(--line)} }
+  .sheethead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .seal.sm{width:30px;height:30px;flex:0 0 30px;font-size:15px;border-radius:9px}
+  .sheethead h2{margin:0;font-family:"Jua",sans-serif;font-weight:400;font-size:17px;letter-spacing:.01em}
+  .sheethead p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.45;word-break:keep-all}
+  .xbtn{margin-left:auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink-3);background:var(--surface-2);font-size:13px;flex:0 0 auto}
+  .authtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:12px;padding:4px;margin-bottom:14px}
+  .authtabs button{border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .authtabs button.on{background:var(--surface);color:var(--green);box-shadow:0 1px 3px rgba(23,37,30,.12)}
+  .ahint{margin:0;font-size:11px;color:var(--ink-3);line-height:1.45;word-break:keep-all}
+  .accname{margin:1px 0 3px;font-family:"Jua",sans-serif;font-size:21px;color:var(--green);word-break:break-all;line-height:1.25}
+  .accnote{margin:0 0 10px;font-size:11.5px;color:var(--ink-3)}
+  .syncstate{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);margin:0 0 14px;line-height:1.4}
+  .syncstate .sqdot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  .syncstate[data-state="syncing"] .sqdot{background:var(--amber);animation:sqpulse 1s ease-in-out infinite}
+  .syncstate[data-state="error"]{color:var(--red)}
+  .syncstate[data-state="error"] .sqdot{background:var(--red)}
+  .authnote{font-size:11.5px;color:var(--ink-3);background:var(--surface-2);border-radius:11px;padding:10px 11px;line-height:1.5;margin:0 0 12px;word-break:keep-all}
+  .authnote[hidden]{display:none}
+  .sheet .btn + .btn{margin-top:8px}
+  .btn[disabled]{opacity:.5}
+  .sheet .formerr:not(:empty){margin-bottom:10px}
+
   /* ---------- cards ---------- */
   .card{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
@@ -504,6 +559,10 @@
         <h1>내 용돈 통장</h1>
         <p>쓸 돈은 남겨두고, 충동은 한 번 더 생각</p>
       </div>
+      <button class="syncpill" id="syncPill" type="button" data-state="off" aria-haspopup="dialog" aria-controls="authSheet" aria-label="동기화 계정 열기">
+        <span class="sqdot" aria-hidden="true"></span>
+        <span class="lbl" id="syncLabel">동기화 · 로그인</span>
+      </button>
     </div>
     <div class="monthbar">
       <button class="mnav" id="prevMonth" aria-label="이전 달">‹</button>
@@ -743,6 +802,53 @@
   </main>
 </div>
 
+<div class="sheetwrap" id="authSheet" hidden>
+  <div class="sheetback" data-auth-close aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="sheethead">
+      <span class="seal sm" aria-hidden="true">通</span>
+      <div>
+        <h2 id="authTitle">동기화 계정</h2>
+        <p>아이디 하나면 폰과 태블릿이 같은 통장을 봐.</p>
+      </div>
+      <button class="xbtn" type="button" data-auth-close aria-label="닫기">✕</button>
+    </div>
+
+    <p class="authnote" id="authOfflineNote" hidden>지금은 동기화 서버에 연결하지 못했어. 기록은 이 기기에 그대로 저장돼.</p>
+
+    <div id="authLoggedOut">
+      <div class="authtabs" id="authTabs">
+        <button type="button" class="on" data-auth-tab="login">로그인</button>
+        <button type="button" data-auth-tab="signup">회원가입</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field">
+          <label for="authId">아이디</label>
+          <input class="inp" id="authId" placeholder="sion87" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
+          <p class="ahint">영문·숫자 3~20자. 이메일을 넣어도 돼.</p>
+        </div>
+        <div class="field">
+          <label for="authPw">비밀번호</label>
+          <input class="inp" id="authPw" type="password" placeholder="6자 이상" autocomplete="current-password" maxlength="72">
+          <p class="ahint" id="authPwHint">6자 이상이어야 해.</p>
+        </div>
+        <p class="formerr" id="authErr" aria-live="polite"></p>
+        <button class="btn" type="submit" id="authSubmit">로그인</button>
+        <p class="ahint" id="authModeNote" style="margin-top:10px"></p>
+      </form>
+    </div>
+
+    <div id="authLoggedIn" hidden>
+      <p class="accnote">지금 쓰는 계정</p>
+      <p class="accname" id="authName">@sion87</p>
+      <p class="syncstate" id="authState" data-state="ok"><span class="sqdot" aria-hidden="true"></span><span id="authStateText">동기화됨</span></p>
+      <button class="btn" type="button" id="authSyncNow">지금 동기화</button>
+      <button class="btn ghost" type="button" id="authSignOut">로그아웃</button>
+      <p class="ahint" style="margin-top:10px">로그아웃해도 이 기기에 저장된 기록은 그대로 남아.</p>
+    </div>
+  </div>
+</div>
+
 <nav class="tabbar" role="tablist" aria-label="메뉴">
   <div class="inner">
     <button class="tabbtn on" role="tab" data-tab="home" aria-selected="true">
@@ -765,6 +871,9 @@
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   'use strict';
@@ -830,8 +939,22 @@
   }
   function lsSet(k, v){
     try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch(e){}
+    afterLocalWrite(k);
   }
-  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function lsDel(k){
+    try { localStorage.removeItem(k); } catch(e){}
+    afterLocalWrite(k);
+  }
+
+  /* any change to the allowance data on this device gets queued for sync */
+  function afterLocalWrite(k){
+    try {
+      if (!k || String(k).indexOf('ap_') !== 0) return;
+      if (typeof sync === 'undefined' || !sync || sync.applying) return;
+      if (!sync.user) return;
+      schedulePush();
+    } catch(e){}
+  }
 
   function monthTitle(m){
     var p = m.split('-');
@@ -2143,11 +2266,536 @@
     renderPlanMonthHint();
   });
 
+
+  /* ---------- account + real-time sync ---------- */
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDBDWeDGqlFmGuOkOkpeRsq7orHPSMKeaE",
+    authDomain: "allowance-planner.firebaseapp.com",
+    projectId: "allowance-planner",
+    storageBucket: "allowance-planner.firebasestorage.app",
+    messagingSenderId: "366450620967",
+    appId: "1:366450620967:web:176aa3f39e0227af626c02"
+  };
+  var ID_DOMAIN = 'allowance.app';
+  var MONTH_RE = /^\d{4}-\d{2}$/;
+  var P_CFG = 'ap_cfg_', P_PLANS = 'ap_plans_', P_TXS = 'ap_txs_';
+
+  var sync = {
+    available: false, auth: null, db: null, user: null, docRef: null, unsub: null,
+    applying: false, pushTimer: null, pushSeq: 0, lastSyncAt: null,
+    state: 'off', message: '', username: '', authMode: 'login', busy: false, greet: false
+  };
+
+  /* --- id <-> auth email --- */
+  function syncEmail(raw){
+    var v = String(raw == null ? '' : raw).trim();
+    if (!v) return '';
+    if (v.indexOf('@') >= 0) return v.toLowerCase();
+    return v.toLowerCase() + '@' + ID_DOMAIN;
+  }
+  function syncLocalOf(email){
+    var e = String(email || '').toLowerCase();
+    var tail = '@' + ID_DOMAIN;
+    if (e.length > tail.length && e.slice(-tail.length) === tail) return e.slice(0, -tail.length);
+    return e;
+  }
+  function syncDisplayName(){
+    if (sync.username) return '@' + sync.username;
+    if (sync.user && sync.user.email){
+      var e = String(sync.user.email).toLowerCase();
+      var local = syncLocalOf(e);
+      return local === e ? e : '@' + local;
+    }
+    return '';
+  }
+
+  /* --- local <-> payload --- */
+  function collectLocal(){
+    var out = { configs: {}, plans: {}, txs: {} };
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k) keys.push(k);
+      }
+    } catch(e){}
+    keys.forEach(function(k){
+      var m;
+      if (k.indexOf(P_CFG) === 0){
+        m = k.slice(P_CFG.length);
+        if (!MONTH_RE.test(m)) return;
+        var cfg = lsJSON(k, null);
+        var v = cfg && cfg.allowance != null ? Math.round(num(cfg.allowance)) : 0;
+        if (v > 0) out.configs[m] = v;
+      } else if (k.indexOf(P_PLANS) === 0){
+        m = k.slice(P_PLANS.length);
+        if (!MONTH_RE.test(m)) return;
+        var pl = lsJSON(k, []);
+        if (Array.isArray(pl) && pl.length) out.plans[m] = pl;
+      } else if (k.indexOf(P_TXS) === 0){
+        m = k.slice(P_TXS.length);
+        if (!MONTH_RE.test(m)) return;
+        var txs = lsJSON(k, []);
+        if (Array.isArray(txs) && txs.length) out.txs[m] = txs;
+      }
+    });
+    out.defaultAllowance = Math.round(defaultAllowance());
+    out.safetyBuffer = Math.round(safetyBuffer());
+    return out;
+  }
+
+  function coreOf(d){
+    d = d || {};
+    var cfg = {}, pl = {}, tx = {};
+    if (d.configs && typeof d.configs === 'object'){
+      Object.keys(d.configs).forEach(function(m){
+        if (MONTH_RE.test(m)){ var v = Math.round(num(d.configs[m])); if (v > 0) cfg[m] = v; }
+      });
+    }
+    if (d.plans && typeof d.plans === 'object'){
+      Object.keys(d.plans).forEach(function(m){
+        if (MONTH_RE.test(m) && Array.isArray(d.plans[m])) pl[m] = d.plans[m];
+      });
+    }
+    if (d.txs && typeof d.txs === 'object'){
+      Object.keys(d.txs).forEach(function(m){
+        if (MONTH_RE.test(m) && Array.isArray(d.txs[m])) tx[m] = d.txs[m];
+      });
+    }
+    return {
+      defaultAllowance: Math.round(num(d.defaultAllowance)) || DEF_ALLOWANCE,
+      safetyBuffer: d.safetyBuffer == null ? 20000 : Math.round(num(d.safetyBuffer)),
+      configs: cfg, plans: pl, txs: tx
+    };
+  }
+
+  function stableString(v){
+    if (v === null || v === undefined) return 'null';
+    if (Array.isArray(v)) return '[' + v.map(stableString).join(',') + ']';
+    if (typeof v === 'object'){
+      var ks = Object.keys(v).sort();
+      var out = [];
+      for (var i = 0; i < ks.length; i++){
+        if (v[ks[i]] === undefined) continue;
+        out.push(JSON.stringify(ks[i]) + ':' + stableString(v[ks[i]]));
+      }
+      return '{' + out.join(',') + '}';
+    }
+    if (typeof v === 'number') return JSON.stringify(Math.round(v * 1000) / 1000);
+    return JSON.stringify(v);
+  }
+
+  function localsEqual(d){
+    try { return stableString(coreOf(d)) === stableString(coreOf(collectLocal())); }
+    catch(e){ return false; }
+  }
+
+  function applyRemote(data){
+    var core = coreOf(data);
+    sync.applying = true;
+    try {
+      var def = core.defaultAllowance > 0 ? core.defaultAllowance : DEF_ALLOWANCE;
+      if (def !== Math.round(defaultAllowance())) lsSet(KEYS.def, String(def));
+
+      if (core.safetyBuffer !== Math.round(safetyBuffer())) lsSet(KEYS.buf, String(core.safetyBuffer));
+
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k) keys.push(k);
+      }
+      keys.forEach(function(k){
+        var m;
+        if (k.indexOf(P_CFG) === 0){ m = k.slice(P_CFG.length); if (MONTH_RE.test(m) && core.configs[m] == null) lsDel(k); }
+        else if (k.indexOf(P_PLANS) === 0){ m = k.slice(P_PLANS.length); if (MONTH_RE.test(m) && core.plans[m] == null) lsDel(k); }
+        else if (k.indexOf(P_TXS) === 0){ m = k.slice(P_TXS.length); if (MONTH_RE.test(m) && core.txs[m] == null) lsDel(k); }
+      });
+      Object.keys(core.configs).forEach(function(m){ lsSet(KEYS.cfg(m), { allowance: core.configs[m] }); });
+      Object.keys(core.plans).forEach(function(m){ lsSet(KEYS.plans(m), core.plans[m]); });
+      Object.keys(core.txs).forEach(function(m){ lsSet(KEYS.txs(m), core.txs[m]); });
+    } finally {
+      sync.applying = false;
+    }
+    sync.lastSyncAt = new Date();
+    sync.state = 'ok';
+    sync.message = '';
+    render();
+    setSyncPill();
+    renderAuthSheet();
+  }
+
+  function buildPayload(){
+    var local = collectLocal();
+    var payload = {
+      username: sync.username || syncLocalOf(sync.user && sync.user.email),
+      defaultAllowance: local.defaultAllowance,
+      safetyBuffer: local.safetyBuffer,
+      configs: local.configs,
+      plans: local.plans,
+      txs: local.txs,
+      app: 'allowance-planner',
+      version: 2
+    };
+    try { payload.updatedAt = firebase.firestore.FieldValue.serverTimestamp(); }
+    catch(e){ payload.updatedAt = new Date(); }
+    return payload;
+  }
+
+  function schedulePush(delay){
+    if (!sync.available || !sync.user || !sync.docRef || sync.applying) return;
+    clearTimeout(sync.pushTimer);
+    sync.pushTimer = setTimeout(function(){ pushNow(); }, delay == null ? 500 : delay);
+  }
+
+  function pushNow(manual){
+    if (!sync.available || !sync.user || !sync.docRef) {
+      if (manual) toast('로그인하면 동기화할 수 있어');
+      return Promise.resolve(false);
+    }
+    clearTimeout(sync.pushTimer);
+    sync.pushTimer = null;
+    var seq = ++sync.pushSeq;
+    if (sync.state !== 'syncing'){ sync.state = 'syncing'; setSyncPill(); }
+    var payload;
+    try { payload = buildPayload(); }
+    catch(e){ sync.state = 'error'; sync.message = '저장할 내용을 만들지 못했어'; setSyncPill(); return Promise.resolve(false); }
+    return sync.docRef.set(payload, { merge: false }).then(function(){
+      if (seq === sync.pushSeq){
+        sync.state = 'ok'; sync.message = ''; sync.lastSyncAt = new Date();
+        setSyncPill(); renderAuthSheet();
+      }
+      if (manual) toast('동기화했어');
+      return true;
+    }).catch(function(err){
+      if (seq === sync.pushSeq){
+        sync.state = 'error'; sync.message = syncErrorText(err);
+        setSyncPill(); renderAuthSheet();
+      }
+      if (manual) toast(syncErrorText(err));
+      return false;
+    });
+  }
+
+  function subscribe(){
+    if (sync.unsub){ try { sync.unsub(); } catch(e){} sync.unsub = null; }
+    if (!sync.docRef) return;
+    sync.unsub = sync.docRef.onSnapshot(function(snap){
+      if (!snap || !snap.exists) return;
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; /* our own write still in flight */
+      if (sync.applying) return;
+      var data = snap.data() || {};
+      if (localsEqual(data)){
+        sync.state = 'ok'; sync.message = ''; sync.lastSyncAt = new Date();
+        setSyncPill(); renderAuthSheet();
+        return;
+      }
+      applyRemote(data);
+      if (data.username && data.username !== sync.username && !String((sync.user && sync.user.displayName) || '').trim()){
+        sync.username = String(data.username);
+        setSyncPill();
+      }
+      toast('다른 기기에서 바뀐 내용을 불러왔어');
+    }, function(err){
+      sync.state = 'error';
+      sync.message = syncErrorText(err);
+      setSyncPill(); renderAuthSheet();
+    });
+  }
+
+  function handleAuth(user){
+    sync.user = user || null;
+    if (!user){
+      if (sync.unsub){ try { sync.unsub(); } catch(e){} sync.unsub = null; }
+      sync.docRef = null; sync.username = '';
+      sync.state = 'off'; sync.message = ''; sync.lastSyncAt = null;
+      sync.authMode = 'login';
+      setSyncPill(); renderAuthSheet();
+      return;
+    }
+    sync.username = String(user.displayName || '').trim() || syncLocalOf(user.email);
+    sync.state = 'syncing';
+    setSyncPill(); renderAuthSheet();
+    if (!sync.db){
+      sync.state = 'error'; sync.message = '동기화 저장소를 열 수 없어';
+      setSyncPill(); renderAuthSheet();
+      return;
+    }
+    sync.docRef = sync.db.collection('users').doc(user.uid);
+    sync.docRef.get().then(function(snap){
+      if (snap && snap.exists){
+        applyRemote(snap.data() || {});
+        if (sync.greet){ sync.greet = false; toast('@' + sync.username + ' 계정으로 동기화했어'); }
+      } else {
+        return pushNow();  /* fresh signup: send this device's data up */
+      }
+    }).catch(function(err){
+      sync.state = 'error';
+      sync.message = syncErrorText(err);
+      setSyncPill(); renderAuthSheet();
+    }).then(function(){
+      subscribe();
+    });
+  }
+
+  /* --- korean messages --- */
+  function authErrorText(err){
+    var code = String((err && err.code) || '');
+    if (code === 'auth/email-already-in-use') return '이미 사용 중인 아이디야. 다른 아이디를 쓰거나 로그인해줘.';
+    if (code === 'auth/invalid-email') return '아이디 형식이 올바르지 않아.';
+    if (code === 'auth/weak-password') return '비밀번호는 6자 이상이어야 해.';
+    if (code === 'auth/missing-password') return '비밀번호를 입력해줘.';
+    if (code === 'auth/wrong-password' || code === 'auth/user-not-found' ||
+        code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') return '아이디 또는 비밀번호가 틀렸어.';
+    if (code === 'auth/too-many-requests') return '시도가 너무 많았어. 잠깐 뒤에 다시 해줘.';
+    if (code === 'auth/network-request-failed') return '인터넷 연결을 확인하고 다시 해줘.';
+    if (code === 'auth/operation-not-allowed') return '지금은 아이디 로그인을 쓸 수 없어.';
+    if (code === 'auth/user-disabled') return '이 계정은 잠겨 있어.';
+    return '잠깐 문제가 생겼어. 다시 해줘.';
+  }
+  function syncErrorText(err){
+    var code = String((err && (err.code || err.status)) || '');
+    if (code.indexOf('permission-denied') >= 0) return '저장 권한이 없어. 동기화 설정을 확인해줘.';
+    if (code.indexOf('unavailable') >= 0) return '지금 오프라인이야. 연결되면 다시 저장할게.';
+    if (code.indexOf('unauthenticated') >= 0) return '로그인이 풀렸어. 다시 로그인해줘.';
+    if (code.indexOf('resource-exhausted') >= 0) return '동기화 요청이 너무 많아. 잠시 뒤에 다시 해줘.';
+    if (code.indexOf('deadline-exceeded') >= 0) return '동기화가 느려. 잠시 뒤에 다시 해줘.';
+    return '동기화하지 못했어. 잠시 뒤에 다시 해줘.';
+  }
+
+  /* --- pill + sheet --- */
+  function timeText(d){
+    if (!d) return '';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function syncPillLabel(){
+    if (!sync.user) return sync.available ? '동기화 · 로그인' : '기기에만 저장';
+    var nm = syncDisplayName();
+    if (sync.state === 'syncing') return nm + ' · 저장 중';
+    if (sync.state === 'error') return nm + ' · 동기화 오류';
+    return nm + ' · 동기화됨';
+  }
+  function syncStatusText(){
+    if (!sync.user) return '';
+    if (sync.state === 'syncing') return '동기화하는 중…';
+    if (sync.state === 'error') return sync.message || '동기화하지 못했어.';
+    var t = timeText(sync.lastSyncAt);
+    return t ? '동기화됨 · 마지막 ' + t : '동기화됨';
+  }
+  function setSyncPill(){
+    var pill = q('#syncPill'), lbl = q('#syncLabel');
+    if (!pill || !lbl) return;
+    var st = !sync.user ? 'off' : (sync.state || 'ok');
+    pill.dataset.state = st;
+    lbl.textContent = syncPillLabel();
+    var al = !sync.user
+      ? '동기화 계정 열기 (로그인 전)'
+      : syncDisplayName() + ' 계정, ' + (st === 'error' ? '동기화 오류' : (st === 'syncing' ? '저장 중' : '동기화됨')) + '. 계정 열기';
+    pill.setAttribute('aria-label', al);
+    pill.setAttribute('title', al);
+  }
+  function renderAuthSheet(){
+    var sheet = q('#authSheet');
+    if (!sheet) return;
+    var note = q('#authOfflineNote');
+    if (note) note.hidden = !!sync.available;
+    q('#authLoggedOut').hidden = !!sync.user;
+    q('#authLoggedIn').hidden = !sync.user;
+
+    qa('#authTabs button').forEach(function(b){
+      b.classList.toggle('on', b.dataset.authTab === sync.authMode);
+      b.setAttribute('aria-selected', b.dataset.authTab === sync.authMode ? 'true' : 'false');
+    });
+    var submit = q('#authSubmit');
+    if (submit){
+      submit.textContent = sync.busy ? '잠시만…' : (sync.authMode === 'signup' ? '계정 만들기' : '로그인');
+      submit.disabled = !!sync.busy || !sync.available;
+    }
+    var pw = q('#authPw');
+    if (pw) pw.setAttribute('autocomplete', sync.authMode === 'signup' ? 'new-password' : 'current-password');
+    var mn = q('#authModeNote');
+    if (mn){
+      mn.textContent = sync.authMode === 'signup'
+        ? '이 기기에 있던 기록이 새 계정에 그대로 올라가.'
+        : '';
+    }
+    if (sync.user){
+      var nmEl = q('#authName');
+      if (nmEl) nmEl.textContent = syncDisplayName();
+      var st = q('#authState');
+      if (st) st.dataset.state = sync.state === 'error' ? 'error' : (sync.state === 'syncing' ? 'syncing' : 'ok');
+      var tx = q('#authStateText');
+      if (tx) tx.textContent = syncStatusText();
+      var sn = q('#authSyncNow');
+      if (sn) sn.disabled = !!sync.busy || !sync.available;
+    }
+  }
+  function openAuthSheet(){
+    var sheet = q('#authSheet');
+    if (!sheet) return;
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var errEl = q('#authErr');
+    if (errEl) errEl.textContent = '';
+    renderAuthSheet();
+    setTimeout(function(){
+      var f = sync.user ? q('#authSyncNow') : q('#authId');
+      if (f){ try { f.focus({ preventScroll: true }); } catch(e){} }
+    }, 120);
+  }
+  function closeAuthSheet(){
+    var sheet = q('#authSheet');
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function setAuthBusy(v){
+    sync.busy = !!v;
+    var submit = q('#authSubmit');
+    if (submit) submit.disabled = !!v || !sync.available;
+    renderAuthSheet();
+  }
+
+  function submitAuth(e){
+    if (e) e.preventDefault();
+    var errEl = q('#authErr');
+    if (!errEl) return;
+    errEl.textContent = '';
+    if (!sync.available || !sync.auth){
+      errEl.textContent = '지금은 동기화 서버에 연결하지 못했어. 기록은 이 기기에 저장돼.';
+      return;
+    }
+    if (sync.busy) return;
+    var raw = String(q('#authId').value || '').trim();
+    var pw = String(q('#authPw').value || '');
+    if (!raw){
+      errEl.textContent = '아이디를 입력해줘.';
+      q('#authId').focus(); return;
+    }
+    if (raw.indexOf('@') >= 0){
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)){
+        errEl.textContent = '이메일 형식이 올바르지 않아.';
+        q('#authId').focus(); return;
+      }
+    } else if (!/^[a-zA-Z0-9._-]{3,20}$/.test(raw)){
+      errEl.textContent = '아이디는 영문·숫자 3~20자로 해줘.';
+      q('#authId').focus(); return;
+    }
+    if (pw.length < 6){
+      errEl.textContent = '비밀번호는 6자 이상이어야 해.';
+      q('#authPw').focus(); return;
+    }
+    var email = syncEmail(raw);
+    var signup = sync.authMode === 'signup';
+    sync.greet = true;
+    setAuthBusy(true);
+
+    var task;
+    if (signup){
+      task = sync.auth.createUserWithEmailAndPassword(email, pw).then(function(cred){
+        var nm = syncLocalOf(email);
+        sync.username = nm;
+        return cred.user.updateProfile({ displayName: nm }).catch(function(){}).then(function(){
+          if (sync.docRef) return pushNow();
+          return null; /* handleAuth will push when the doc turns out to be new */
+        });
+      }).then(function(){ return 'signup'; });
+    } else {
+      task = sync.auth.signInWithEmailAndPassword(email, pw).then(function(){ return 'login'; });
+    }
+    task.then(function(kind){
+      setAuthBusy(false);
+      q('#authPw').value = '';
+      if (kind === 'signup') toast('@' + sync.username + ' 계정을 만들었어');
+      else toast('@' + (sync.username || syncLocalOf(email)) + ' 계정으로 로그인했어');
+      renderAuthSheet();
+      setSyncPill();
+    }).catch(function(err){
+      setAuthBusy(false);
+      errEl.textContent = authErrorText(err);
+    });
+  }
+
+  /* --- wiring --- */
+  function bindAuth(){
+    var pill = q('#syncPill');
+    if (pill) pill.addEventListener('click', openAuthSheet);
+
+    qa('[data-auth-close]').forEach(function(el){
+      el.addEventListener('click', closeAuthSheet);
+    });
+    var tabs = q('#authTabs');
+    if (tabs){
+      tabs.addEventListener('click', function(e){
+        var b = e.target.closest('[data-auth-tab]');
+        if (!b) return;
+        sync.authMode = b.dataset.authTab === 'signup' ? 'signup' : 'login';
+        var errEl = q('#authErr');
+        if (errEl) errEl.textContent = '';
+        renderAuthSheet();
+        var f = q('#authId');
+        if (f){ try { f.focus({ preventScroll: true }); } catch(e2){} }
+      });
+    }
+    var form = q('#authForm');
+    if (form) form.addEventListener('submit', submitAuth);
+
+    var sn = q('#authSyncNow');
+    if (sn) sn.addEventListener('click', function(){ pushNow(true); });
+
+    var so = q('#authSignOut');
+    if (so) so.addEventListener('click', function(){
+      if (!sync.auth) return;
+      setAuthBusy(true);
+      sync.auth.signOut().then(function(){
+        setAuthBusy(false);
+        toast('로그아웃했어. 기록은 이 기기에 그대로 있어.');
+      }).catch(function(){
+        setAuthBusy(false);
+        toast('로그아웃하지 못했어. 다시 해줘.');
+      });
+    });
+
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' || e.key === 'Esc') closeAuthSheet();
+    });
+    window.addEventListener('online', function(){
+      if (sync.user) pushNow();
+    });
+  }
+
+  function initSync(){
+    try {
+      if (typeof firebase === 'undefined' || !firebase || typeof firebase.initializeApp !== 'function'){
+        throw new Error('sdk-missing');
+      }
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      if (typeof firebase.auth === 'function') sync.auth = firebase.auth();
+      if (typeof firebase.firestore === 'function') sync.db = firebase.firestore();
+      if (!sync.auth || !sync.db) throw new Error('partial-sdk');
+      sync.available = true;
+      try {
+        sync.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+      } catch(e){}
+      sync.auth.onAuthStateChanged(handleAuth, function(err){
+        sync.state = 'error'; sync.message = syncErrorText(err);
+        setSyncPill(); renderAuthSheet();
+      });
+    } catch(e){
+      sync.available = false;
+      sync.state = 'off';
+      sync.message = '지금은 동기화 서버에 연결하지 못했어';
+    }
+    setSyncPill();
+    renderAuthSheet();
+  }
+
   /* ---------- boot ---------- */
   q('#txDate').dataset.bound = '1';
   q('#txDate').value = defaultDateFor(state.month);
   q('#bufInput').value = fmt(safetyBuffer());
   render();
+  bindAuth();
+  initSync();
 })();
 </script>
 </body>
