@@ -221,9 +221,11 @@
   .pblist .dot.d-spend{background:var(--ink-2)}
   .pblist .dot.d-plan{background:var(--amber)}
   .pblist .dot.d-save{background:var(--save)}
+  .pblist .dot.d-carry{background:var(--save);opacity:.55}
   .pblist .k{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pblist .v{font-size:13.5px;font-weight:600;color:var(--ink)}
   .pblist .v.muted{color:var(--ink-3);font-weight:500}
+  .pblist .v.neg{color:var(--red)}
   .pb-foot{
     margin-top:2px;padding:11px 0 13px;border-top:1.5px solid var(--line-2);
     display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;
@@ -381,7 +383,7 @@
   .fbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .txlist{list-style:none;margin:0;padding:0}
   .tx{
-    display:grid;grid-template-columns:40px minmax(0,1fr) auto 26px;
+    display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;
     gap:9px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);
   }
   .tx:last-child{border-bottom:0}
@@ -401,6 +403,21 @@
   .tx.imp .tx-amt{color:var(--red)}
   .tx-del{width:26px;height:26px;border-radius:8px;color:var(--ink-3);font-size:13px;display:grid;place-items:center}
   .tx-del:active{background:var(--surface-2)}
+  .tx-act{display:flex;align-items:center;gap:3px;justify-self:end}
+  .tx-edit{
+    height:26px;padding:0 7px;border-radius:8px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-2);font-size:11px;font-weight:600;line-height:1;
+  }
+  .tx-edit.on{background:var(--green);border-color:var(--green);color:#fff}
+  @media (prefers-color-scheme: dark){ .tx-edit.on{color:#0C1310} }
+  .tx.is-editing{background:var(--green-soft);border-radius:10px;border-bottom-color:transparent}
+  .tx.is-editing .tx-date{color:var(--green)}
+  .tx-edithint{
+    margin:0 0 9px;padding:9px 10px;border-radius:10px;background:var(--green-soft);
+    color:var(--ink-2);font-size:11.5px;line-height:1.5;word-break:keep-all;
+  }
+  .tx-edithint b{color:var(--ink);font-weight:700}
+  .tx-edithint[hidden]{display:none}
   .tx-confirm{grid-column:1 / -1}
   .tx-confirm .inline-confirm{margin-top:2px}
 
@@ -463,6 +480,16 @@
 
   /* ---------- settings ---------- */
   .settingrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+  .settingrow + .settingrow{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+  .set-k{margin:0;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .set-d{margin:3px 0 0;font-size:11px;color:var(--ink-3);line-height:1.4;word-break:keep-all}
+  .swbtn{
+    flex:0 0 auto;min-width:58px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-3);font-size:12px;font-weight:700;text-align:center;
+  }
+  .swbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+  @media (prefers-color-scheme: dark){ .swbtn.on{color:#0C1310} }
+  .swbtn:active{filter:brightness(.96)}
   .checkline{display:flex;align-items:flex-start;gap:8px;margin-top:11px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
   .checkline input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--green);flex:0 0 auto}
   .dangerzone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -592,6 +619,7 @@
             </div>
             <ul class="pblist">
               <li><span class="dot d-allow"></span><span class="k">이번 달 용돈</span><span class="v num" id="rowAllow">100,000원</span></li>
+              <li id="rowCarryLi"><span class="dot d-carry"></span><span class="k">전월 이월</span><span class="v num muted" id="rowCarry">0원</span></li>
               <li id="rowExtraLi"><span class="dot d-extra"></span><span class="k">추가 수입</span><span class="v num" id="rowExtra">0원</span></li>
               <li><span class="dot d-spend"></span><span class="k">실제 지출</span><span class="v num" id="rowSpend">0원</span></li>
               <li><span class="dot d-plan"></span><span class="k">일정 묶인 돈</span><span class="v num" id="rowPlan">0원</span></li>
@@ -640,6 +668,13 @@
                 <span class="unit">원</span>
               </div>
               <button class="mini primary" id="bufSave" style="padding:12px 16px">저장</button>
+            </div>
+            <div class="settingrow">
+              <div>
+                <p class="set-k">전월 이월</p>
+                <p class="set-d">지난달에 남은 돈을 이번 달 예산에 더해</p>
+              </div>
+              <button type="button" class="swbtn on" id="carryToggle" aria-pressed="true">사용</button>
             </div>
           </div>
 
@@ -714,7 +749,7 @@
       <div class="cols2">
         <div class="col">
           <div class="card">
-            <h2 class="sec-title">기록하기</h2>
+            <h2 class="sec-title"><span id="txFormTitle">기록하기</span> <span class="tag" id="txEditTag" hidden>수정 중</span></h2>
             <div class="seg" id="typeSeg">
               <button type="button" class="on exp" data-type="expense">지출</button>
               <button type="button" data-type="income">수입</button>
@@ -752,7 +787,11 @@
                 <input class="inp" id="txMemo" placeholder="아이스라떼, 버스…" autocomplete="off" maxlength="40">
               </div>
               <p class="formerr" id="txErr" aria-live="polite"></p>
-              <button class="btn" type="submit" style="margin-top:4px">기록하기</button>
+              <p class="tx-edithint" id="txEditHint" hidden></p>
+              <div style="display:flex;gap:8px;margin-top:4px">
+                <button class="btn" type="submit" id="txSubmit" style="flex:1">기록하기</button>
+                <button class="btn ghost" type="button" id="txCancel" style="flex:0 0 auto;width:auto;padding:13px 16px" hidden>취소</button>
+              </div>
             </form>
           </div>
         </div>
@@ -881,11 +920,12 @@
   /* ---------- constants ---------- */
   var DEF_ALLOWANCE = 100000;
   var EXPENSE_CATS = ['간식·카페','식비','교통','문구·학습','취미·게임','패션·뷰티','친구·선물','기타'];
-  var INCOME_CATS  = ['용돈','심부름·알바','중고판매','기타'];
+  var INCOME_CATS  = ['추가수입','용돈','심부름·알바','중고판매','기타'];
   var WD_LABEL = ['일','월','화','수','목','금','토'];
   var KEYS = {
     def: 'ap_default_allowance',
     buf: 'ap_safety_buffer',
+    carry: 'ap_carryover_enabled',
     cfg: function(m){ return 'ap_cfg_' + m; },
     plans: function(m){ return 'ap_plans_' + m; },
     txs: function(m){ return 'ap_txs_' + m; }
@@ -906,6 +946,7 @@
     editingPlan: null,
     deletingPlan: null,
     deletingTx: null,
+    editingTx: null,
     resetConfirm: false,
     ledger: { type:'expense', cat:'간식·카페', impulse:false, filter:'all' }
   };
@@ -1032,6 +1073,50 @@
     return v >= 0 ? v : 20000;
   }
 
+  /* ---------- 전월 이월 ---------- */
+  function carryEnabled(){
+    /* 저장된 값이 없으면 켜진 것으로 본다 */
+    var v = lsGet(KEYS.carry, null);
+    if (v == null || v === '') return true;
+    return !(v === '0' || v === 'false');
+  }
+  function setCarryEnabled(on){ lsSet(KEYS.carry, on ? '1' : '0'); }
+
+  /* 거래·일정·월 용돈 기록이 실제로 남아 있는 가장 이른 달 */
+  function firstRecordedMonth(){
+    var found = null;
+    function note(m, ok){ if (ok && (!found || m < found)) found = m; }
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k) continue;
+        var m = null, kind = null;
+        if (k.indexOf('ap_txs_') === 0){ m = k.slice(7); kind = 'tx'; }
+        else if (k.indexOf('ap_plans_') === 0){ m = k.slice(9); kind = 'plan'; }
+        else if (k.indexOf('ap_cfg_') === 0){ m = k.slice(7); kind = 'cfg'; }
+        if (!m || !/^\d{4}-\d{2}$/.test(m)) continue;
+        var v = lsJSON(k, null);
+        if (kind === 'cfg') note(m, !!(v && num(v.allowance) > 0));
+        else note(m, Array.isArray(v) && v.length > 0);
+      }
+    } catch(e){}
+    return found;
+  }
+
+  /* 이번 달로 넘어오는 전월 이월: 기록이 있는 첫 달부터 바로 전 달까지 차례로 모아간다.
+     기록이 없는 달이나 첫 달보다 앞선 달은 0원으로 보고, 가짜 돈이 쌓이지 않게 한다. */
+  function carryInto(m){
+    if (!carryEnabled()) return 0;
+    var start = firstRecordedMonth();
+    if (!start || start >= m) return 0;
+    var acc = 0, cur = start, guard = 0;
+    while (cur < m && guard++ < 600){
+      acc += monthStats(cur).net;
+      cur = addMonths(cur, 1);
+    }
+    return acc;
+  }
+
   /* every month that has a saved plan list */
   function planMonths(){
     var out = [];
@@ -1047,13 +1132,13 @@
     return out.sort();
   }
 
-  /* a month's own money: allowance + non-용돈 income - logged expenses */
+  /* a month's own money: allowance + every logged income - logged expenses */
   function monthStats(m){
     var allowance = allowanceFor(m);
     var extra = 0, spend = 0;
     getTxs(m).forEach(function(t){
       var a = num(t.amount);
-      if (t.type === 'income'){ if (t.category !== '용돈') extra += a; }
+      if (t.type === 'income'){ extra += a; }
       else spend += a;
     });
     return { allowance: allowance, extra: extra, spend: spend, net: allowance + extra - spend };
@@ -1131,7 +1216,7 @@
       var a = num(t.amount);
       if (t.type === 'income'){
         allIncome += a; incomeCount++;
-        if (t.category !== '용돈') extraIncome += a;
+        extraIncome += a;
         return;
       }
       spend += a; expenseCount++;
@@ -1148,7 +1233,8 @@
       if (p.done){ doneCount++; } else { bound += num(p.amount); planCount++; }
     });
 
-    var budget = allowance + extraIncome;
+    var carry = carryInto(m);
+    var budget = allowance + extraIncome + carry;
     var fut = futureAnalysis(m);
     var free = budget - spend - bound - fut.need1;
 
@@ -1157,6 +1243,7 @@
       allowance: allowance,
       extraIncome: extraIncome,
       allIncome: allIncome,
+      carry: carry,
       budget: budget,
       spend: spend,
       bound: bound,
@@ -1269,6 +1356,19 @@
     segS.classList.toggle('is-over', free < 0);
 
     q('#rowAllow').textContent = won(s.allowance);
+    var rowCarry = q('#rowCarry');
+    if (rowCarry){
+      rowCarry.textContent = (s.carry > 0 ? '+' : (s.carry < 0 ? '−' : '')) + won(Math.abs(s.carry));
+      rowCarry.classList.toggle('muted', s.carry === 0);
+      rowCarry.classList.toggle('neg', s.carry < 0);
+    }
+    var cbtn = q('#carryToggle');
+    if (cbtn){
+      var cOn = carryEnabled();
+      cbtn.classList.toggle('on', cOn);
+      cbtn.setAttribute('aria-pressed', cOn ? 'true' : 'false');
+      cbtn.textContent = cOn ? '사용' : '꺼짐';
+    }
     q('#rowExtra').textContent = (s.extraIncome > 0 ? '+' : '') + won(s.extraIncome);
     q('#rowExtra').classList.toggle('muted', s.extraIncome === 0);
     q('#rowSpend').textContent = (s.spend > 0 ? '−' : '') + won(s.spend);
@@ -1329,15 +1429,9 @@
     // 미래 큰 일정
     q('#futureCardHome').innerHTML = futureCardHtml(s.fut, true);
 
-    // 용돈 카테고리 수입이 있으면 중복 계산이 아니라는 걸 알려줌
-    var hasAllowanceIncome = s.txs.some(function(t){ return t.type === 'income' && t.category === '용돈'; });
-    var note = q('#pbNote');
-    if (hasAllowanceIncome){
-      note.hidden = false;
-      note.textContent = '‘용돈’으로 기록한 수입 ' + won(s.allIncome - s.extraIncome) + '은 위 기본 용돈에 이미 들어 있어서 예산에 또 더하지 않았어.';
-    } else {
-      note.hidden = true;
-    }
+    // 예산 안내 문구는 이제 쓰지 않아
+    q('#pbNote').hidden = true;
+    q('#pbNote').textContent = '';
 
     // upcoming plans
     var upcoming = s.plans.filter(function(p){ return !p.done; }).slice().sort(function(a,b){
@@ -1550,6 +1644,23 @@
 
   function renderLedgerForm(){
     var st = state.ledger;
+    var editing = !!state.editingTx;
+    q('#txFormTitle').textContent = editing ? '기록 수정' : '기록하기';
+    q('#txEditTag').hidden = !editing;
+    q('#txSubmit').textContent = editing ? '수정 저장' : '기록하기';
+    q('#txCancel').hidden = !editing;
+    var hint = q('#txEditHint');
+    if (editing){
+      var cur = getTxs(state.month).filter(function(t){ return t.id === state.editingTx; })[0];
+      hint.hidden = false;
+      hint.innerHTML = (cur
+          ? '<b>' + esc(md(cur.date)) + ' · ' + esc(cur.category || '기타') + ' ' + won(cur.amount) + '</b> 기록을 고치는 중이야.'
+          : '기록을 고치는 중이야.') +
+        ' 날짜를 다른 달로 바꾸면 그 달 가계부로 옮겨져.';
+    } else {
+      hint.hidden = true;
+      hint.innerHTML = '';
+    }
     qa('#typeSeg button').forEach(function(b){
       b.classList.toggle('on', b.dataset.type === st.type);
       b.classList.toggle('exp', b.dataset.type === 'expense');
@@ -1570,10 +1681,14 @@
       dEl.value = defaultDateFor(state.month);
       dEl.dataset.bound = '1';
     }
-    var minD = state.month + '-01';
-    var maxD = state.month + '-' + pad(daysInMonth(state.month));
-    dEl.min = minD;
-    dEl.max = maxD;
+    if (editing){
+      /* 수정할 땐 다른 달 날짜도 고를 수 있게 범위를 풀어둔다 */
+      dEl.removeAttribute('min');
+      dEl.removeAttribute('max');
+    } else {
+      dEl.min = state.month + '-01';
+      dEl.max = state.month + '-' + pad(daysInMonth(state.month));
+    }
   }
 
   function renderLedger(){
@@ -1606,7 +1721,8 @@
       var id = esc(t.id);
       var inc = t.type === 'income';
       var isDel = state.deletingTx === t.id;
-      var html = '<li class="tx ' + (inc ? 'income' : '') + (t.impulse ? ' imp' : '') + '" data-id="' + id + '">' +
+      var isEdit = state.editingTx === t.id;
+      var html = '<li class="tx ' + (inc ? 'income' : '') + (t.impulse ? ' imp' : '') + (isEdit ? ' is-editing' : '') + '" data-id="' + id + '">' +
         '<span class="tx-date">' + esc(md(t.date)) + '</span>' +
         '<div class="tx-body"><div class="tx-line1"><span class="tx-cat">' + esc(t.category || '기타') + '</span>' +
           (t.impulse ? '<span class="bolt" aria-label="충동소비">⚡</span>' : '') +
@@ -1615,7 +1731,10 @@
         (t.memo ? '<div class="tx-memo">' + esc(t.memo) + '</div>' : '') +
         '</div>' +
         '<span class="tx-amt">' + (inc ? '+' : '−') + fmt(t.amount) + '</span>' +
-        '<button class="tx-del" data-act="del-tx" data-id="' + id + '" aria-label="기록 삭제">✕</button>';
+        '<div class="tx-act">' +
+          '<button class="tx-edit' + (isEdit ? ' on' : '') + '" data-act="edit-tx" data-id="' + id + '" aria-label="기록 수정"' + (isEdit ? ' aria-pressed="true"' : '') + '>수정</button>' +
+          '<button class="tx-del" data-act="del-tx" data-id="' + id + '" aria-label="기록 삭제">✕</button>' +
+        '</div>';
       if (isDel){
         html += '<div class="tx-confirm"><div class="inline-confirm">' +
           '<p>' + won(t.amount) + ' 기록을 지울까?' + (t.planId ? ' 일정에서 만든 기록이라, 일정 상태도 같이 되돌릴 수 있어.' : '') + '</p>' +
@@ -1643,7 +1762,8 @@
         '<div style="text-align:right"><div class="bl">예산 대비</div>' +
         '<div class="bv' + (rate > 100 ? ' red' : ' green') + '" style="font-size:19px">' + rate.toFixed(1) + '%</div></div></div>' +
       '<div class="divider"></div>' +
-      '<div class="kv"><span class="k">이번 달 예산 (용돈+추가 수입)</span><span class="v">' + won(s.budget) + '</span></div>' +
+      '<div class="kv"><span class="k">이번 달 예산</span><span class="v">' + won(s.budget) + '</span></div>' +
+      (s.carry !== 0 ? '<div class="kv"><span class="k">전월 이월</span><span class="v">' + (s.carry > 0 ? '+' : '−') + won(Math.abs(s.carry)) + '</span></div>' : '') +
       '<div class="kv"><span class="k">일정에 묶인 돈</span><span class="v">' + won(s.bound) + '</span></div>' +
       (s.save > 0 ? '<div class="kv"><span class="k">미래 일정 대비 적립</span><span class="v">' + won(s.save) + '</span></div>' : '') +
       '<div class="kv"><span class="k">지금 자유롭게 쓸 수 있는 돈</span><span class="v' + (s.free < 0 ? '" style="color:var(--red)' : '') + '">' + (s.free < 0 ? '−' : '') + won(Math.abs(s.free)) + '</span></div>' +
@@ -1858,10 +1978,13 @@
     state.editingPlan = null;
     state.deletingPlan = null;
     state.deletingTx = null;
+    state.editingTx = null;
     state.resetConfirm = false;
     q('#planForm').reset();
     q('#planErr').textContent = '';
     q('#txErr').textContent = '';
+    q('#txAmount').value = '';
+    q('#txMemo').value = '';
     var dEl = q('#txDate');
     if (dEl) dEl.value = defaultDateFor(state.month);
     render();
@@ -1903,6 +2026,10 @@
     lsDel(KEYS.txs(state.month));
     lsDel(KEYS.cfg(state.month));
     state.resetConfirm = false;
+    state.editingTx = null;
+    state.deletingTx = null;
+    clearTxForm();
+    q('#txDate').value = defaultDateFor(state.month);
     toast(monthTitle(state.month) + ' 기록을 지웠어');
     render();
   }
@@ -2044,6 +2171,109 @@
   }
 
   /* ---------- actions: ledger ---------- */
+  function sortTxsDesc(arr){
+    return arr.slice().sort(function(a,b){
+      if (a.date === b.date) return 0;
+      return a.date < b.date ? 1 : -1;
+    });
+  }
+  function setMonthTxs(m, arr){
+    if (arr && arr.length) setTxs(m, arr);
+    else lsDel(KEYS.txs(m));
+  }
+  function clearTxForm(){
+    q('#txAmount').value = '';
+    q('#txMemo').value = '';
+    q('#txErr').textContent = '';
+    state.ledger.impulse = false;
+    var dEl = q('#txDate');
+    if (dEl && monthOf(dEl.value) !== state.month) dEl.value = defaultDateFor(state.month);
+  }
+
+  function startEditTx(id){
+    var tx = getTxs(state.month).filter(function(t){ return t.id === id; })[0];
+    if (!tx) return;
+    var st = state.ledger;
+    state.editingTx = id;
+    state.deletingTx = null;
+    st.type = tx.type === 'income' ? 'income' : 'expense';
+    var cats = st.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+    st.cat = (cats.indexOf(tx.category) >= 0) ? tx.category : (tx.category || cats[0]);
+    st.impulse = !!tx.impulse;
+    q('#txAmount').value = fmt(tx.amount);
+    q('#txMemo').value = tx.memo || '';
+    q('#txDate').value = tx.date || defaultDateFor(state.month);
+    q('#txErr').textContent = '';
+    render();
+    var form = q('#txForm');
+    if (form) form.scrollIntoView({ block:'center', behavior:'smooth' });
+  }
+
+  function cancelTxEdit(){
+    if (!state.editingTx) return;
+    state.editingTx = null;
+    clearTxForm();
+    q('#txDate').value = defaultDateFor(state.month);
+    render();
+    toast('수정을 취소했어');
+  }
+
+  /* 일정에서 만든 기록이면, 고친 내용이 일정에도 그대로 남도록 맞춰준다 */
+  function syncPlanOfTx(tx, fromMonth, toMonth){
+    var plans = getPlans(fromMonth);
+    var i = plans.findIndex(function(p){ return p.id === tx.planId; });
+    if (i < 0) return '';
+    var moved = Object.assign({}, plans[i], { done:true, txId:tx.id, date:tx.date, doneCat:tx.category });
+    if (fromMonth === toMonth){
+      plans[i] = moved;
+      setPlans(fromMonth, plans);
+      return '';
+    }
+    var left = plans.filter(function(x){ return x.id !== moved.id; });
+    if (left.length) setPlans(fromMonth, left); else lsDel(KEYS.plans(fromMonth));
+    var dest = getPlans(toMonth);
+    dest.push(moved);
+    setPlans(toMonth, dest);
+    return ' · 연결된 일정도 ' + monthTitle(toMonth) + '으로 옮겼어';
+  }
+
+  function saveTxEdit(id, fields){
+    var fromMonth = state.month;
+    var target = monthOf(fields.date);
+    var txs = getTxs(fromMonth);
+    var idx = txs.findIndex(function(t){ return t.id === id; });
+    if (idx < 0){ state.editingTx = null; render(); return; }
+    var updated = Object.assign({}, txs[idx], fields);
+    var note = '';
+
+    /* 수입으로 바꾸면 일정 지출 기록으로는 둘 수 없어서 일정을 다시 미완료로 돌려둔다 */
+    if (updated.planId && updated.type === 'income'){
+      setPlans(fromMonth, getPlans(fromMonth).map(function(p){
+        return p.id === updated.planId ? Object.assign({}, p, { done:false, txId:null, doneCat:null }) : p;
+      }));
+      updated.planId = null;
+      note += ' · 연결돼 있던 일정은 다시 미완료로 돌렸어';
+    }
+
+    if (target === fromMonth){
+      txs[idx] = updated;
+      setMonthTxs(fromMonth, sortTxsDesc(txs));
+    } else {
+      setMonthTxs(fromMonth, sortTxsDesc(txs.filter(function(t){ return t.id !== id; })));
+      var dest = getTxs(target);
+      dest.push(updated);
+      setMonthTxs(target, sortTxsDesc(dest));
+    }
+    if (updated.planId) note += syncPlanOfTx(updated, fromMonth, target);
+
+    state.editingTx = null;
+    clearTxForm();
+    render();
+    toast((target === fromMonth
+      ? '기록을 수정했어'
+      : monthTitle(target) + ' 기록으로 옮겼어') + note);
+  }
+
   function submitTx(e){
     e.preventDefault();
     var st = state.ledger;
@@ -2053,25 +2283,31 @@
     var err = q('#txErr');
     if (amount <= 0){ err.textContent = '금액을 입력해줘.'; q('#txAmount').focus(); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ err.textContent = '날짜를 골라줘.'; return; }
-    if (monthOf(date) !== state.month){
+    var editingId = state.editingTx;
+    if (!editingId && monthOf(date) !== state.month){
       err.textContent = '이 달(' + monthTitle(state.month) + ') 안의 날짜로 기록해줘.';
       return;
     }
     err.textContent = '';
 
-    var tx = {
-      id: 'tx_' + uid(),
+    var fields = {
       type: st.type,
       amount: amount,
       category: st.cat,
       memo: memo,
       date: date,
-      impulse: st.type === 'expense' ? !!st.impulse : false,
-      planId: null
+      impulse: st.type === 'expense' ? !!st.impulse : false
     };
+
+    if (editingId){
+      saveTxEdit(editingId, fields);
+      return;
+    }
+
+    var tx = Object.assign({ id: 'tx_' + uid(), planId: null }, fields);
     var txs = getTxs(state.month);
-    txs.unshift(tx);
-    setTxs(state.month, txs);
+    txs.push(tx);
+    setMonthTxs(state.month, sortTxsDesc(txs));
 
     q('#txAmount').value = '';
     q('#txMemo').value = '';
@@ -2079,7 +2315,6 @@
 
     render();
     var msg = (st.type === 'income' ? '수입 ' : '지출 ') + won(amount) + ' 기록했어';
-    if (st.type === 'income' && st.cat === '용돈') msg += ' · 용돈은 기본 예산에 이미 들어 있어서 예산에 또 더하지 않았어';
     toast(msg);
   }
 
@@ -2089,6 +2324,11 @@
     var tx = txs.filter(function(t){ return t.id === id; })[0];
     if (!tx) return;
     setTxs(m, txs.filter(function(t){ return t.id !== id; }));
+    if (state.editingTx === id){
+      state.editingTx = null;
+      clearTxForm();
+      q('#txDate').value = defaultDateFor(state.month);
+    }
     if (alsoPlan && tx.planId){
       var plans = getPlans(m).map(function(p){
         return p.id === tx.planId ? Object.assign({}, p, { done:false, txId:null, doneCat:null }) : p;
@@ -2140,6 +2380,7 @@
       if (act === 'del-tx-no'){ state.deletingTx = null; renderLedger(); return; }
       if (act === 'del-tx-yes'){ deleteTx(id, false); return; }
       if (act === 'del-tx-with-plan'){ deleteTx(id, true); return; }
+      if (act === 'edit-tx'){ startEditTx(id); return; }
       if (act === 'reset-yes'){ resetMonth(); return; }
       if (act === 'reset-no'){ state.resetConfirm = false; renderHome(); return; }
       if (act === 'go-month'){
@@ -2149,10 +2390,12 @@
           state.planMonth = gm;
           state.tab = 'plans';
           state.completing = null; state.editingPlan = null;
-          state.deletingPlan = null; state.deletingTx = null; state.resetConfirm = false;
+          state.deletingPlan = null; state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
           q('#planForm').reset();
           q('#planErr').textContent = '';
           q('#txErr').textContent = '';
+          q('#txAmount').value = '';
+          q('#txMemo').value = '';
           q('#planDate').value = '';
           q('#txDate').value = defaultDateFor(gm);
           render();
@@ -2197,13 +2440,22 @@
     if (e.target.closest('#thisMonthBtn')){
       state.month = THIS_MONTH;
       state.planMonth = THIS_MONTH;
-      state.completing = null; state.editingPlan = null; state.deletingPlan = null; state.deletingTx = null; state.resetConfirm = false;
+      state.completing = null; state.editingPlan = null; state.deletingPlan = null; state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
+      q('#txAmount').value = '';
+      q('#txMemo').value = '';
       q('#txDate').value = defaultDateFor(state.month);
       render();
       return;
     }
     if (e.target.closest('#allowSave')){ saveAllowance(); return; }
     if (e.target.closest('#bufSave')){ saveBuffer(); return; }
+    if (e.target.closest('#carryToggle')){
+      var cNext = !carryEnabled();
+      setCarryEnabled(cNext);
+      toast(cNext ? '전월 이월을 켰어 · 남은 돈이 다음 달로 넘어가' : '전월 이월을 껐어');
+      render();
+      return;
+    }
     if (e.target.closest('#resetMonth')){ state.resetConfirm = true; renderHome(); return; }
     if (e.target.closest('#planCancel')){
       state.editingPlan = null;
@@ -2212,6 +2464,7 @@
       render();
       return;
     }
+    if (e.target.closest('#txCancel')){ cancelTxEdit(); return; }
     if (e.target.closest('#impToggle')){
       state.ledger.impulse = !state.ledger.impulse;
       renderLedgerForm();
@@ -2238,9 +2491,15 @@
     if (e.key === 'Enter'){ e.preventDefault(); saveAllowance(); }
   });
 
-  /* dates: keep the ledger date inside the viewed month */
+  /* dates: keep the ledger date inside the viewed month (수정 중엔 다른 달도 고를 수 있어) */
   q('#txDate').addEventListener('change', function(){
-    if (monthOf(this.value) !== state.month){
+    if (!this.value) return;
+    var mth = monthOf(this.value);
+    if (state.editingTx){
+      if (mth !== state.month) toast(monthTitle(mth) + ' 기록으로 옮겨질 거야');
+      return;
+    }
+    if (mth !== state.month){
       this.value = defaultDateFor(state.month);
       toast('이 달 안의 날짜로 골라줘');
     }
@@ -2341,6 +2600,7 @@
     });
     out.defaultAllowance = Math.round(defaultAllowance());
     out.safetyBuffer = Math.round(safetyBuffer());
+    out.carryoverEnabled = carryEnabled();
     return out;
   }
 
@@ -2365,6 +2625,7 @@
     return {
       defaultAllowance: Math.round(num(d.defaultAllowance)) || DEF_ALLOWANCE,
       safetyBuffer: d.safetyBuffer == null ? 20000 : Math.round(num(d.safetyBuffer)),
+      carryoverEnabled: d.carryoverEnabled == null ? true : (d.carryoverEnabled === false || d.carryoverEnabled === '0' || d.carryoverEnabled === 0 ? false : true),
       configs: cfg, plans: pl, txs: tx
     };
   }
@@ -2399,6 +2660,8 @@
 
       if (core.safetyBuffer !== Math.round(safetyBuffer())) lsSet(KEYS.buf, String(core.safetyBuffer));
 
+      if (core.carryoverEnabled !== carryEnabled()) lsSet(KEYS.carry, core.carryoverEnabled ? '1' : '0');
+
       var keys = [];
       for (var i = 0; i < localStorage.length; i++){
         var k = localStorage.key(i);
@@ -2430,6 +2693,7 @@
       username: sync.username || syncLocalOf(sync.user && sync.user.email),
       defaultAllowance: local.defaultAllowance,
       safetyBuffer: local.safetyBuffer,
+      carryoverEnabled: local.carryoverEnabled,
       configs: local.configs,
       plans: local.plans,
       txs: local.txs,
