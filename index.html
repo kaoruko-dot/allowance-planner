@@ -3155,7 +3155,7 @@
         html += '<div class="plan-memo actual">예상 ' + won(p.amount) + ' → 실제 ' + won(actual) + '</div>';
       }
       if (earlyDone){
-        html += '<div class="plan-memo actual">' + esc(monthTitle(p.doneTxMonth)) + (p.doneDate ? ' ' + esc(md(p.doneDate)) : '') + ' 지출로 기록됨</div>';
+        html += '<div class="plan-memo actual">' + (p.doneDate ? esc(md(p.doneDate)) + ' 지출로 기록됨 · ' : '') + esc(monthTitle(p.doneTxMonth)) + ' 자유예산에서 빠짐</div>';
       }
 
       if (isCompleting){
@@ -3168,7 +3168,7 @@
         html += '<div class="plan-actions">';
         if (done){
           html += '<span class="done-chip">' + esc(p.doneCat || '기타') + ' · ' +
-                  (earlyDone ? esc(monthTitle(p.doneTxMonth)) + ' 지출로 기록됨' : '가계부에 기록됨') + '</span>' +
+                  (earlyDone ? esc(Number(p.doneTxMonth.slice(5)) + '월 지출로 기록됨') : '가계부에 기록됨') + '</span>' +
                   '<button class="mini" data-act="uncomplete" data-id="' + id + '">완료 취소</button>';
         } else if (skipped){
           html += '<span class="skip-chip">지출 안 함 · 자유예산 복구됨</span>' +
