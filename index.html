@@ -495,6 +495,7 @@
   }
   .stamp small{display:block;font-size:8px;opacity:.85;margin-top:1px}
   .plan.is-done .plan-top{padding-right:56px}
+  .plan-memo.early{padding-right:56px}
   .just-stamped .stamp{animation:stampIn .55s cubic-bezier(.2,.8,.3,1.2) both}
   @keyframes stampIn{
     0%{transform:rotate(-14deg) scale(1.9);opacity:0}
@@ -3155,7 +3156,7 @@
         html += '<div class="plan-memo actual">예상 ' + won(p.amount) + ' → 실제 ' + won(actual) + '</div>';
       }
       if (earlyDone){
-        html += '<div class="plan-memo actual">' + (p.doneDate ? esc(md(p.doneDate)) + ' 지출로 기록됨 · ' : '') + esc(monthTitle(p.doneTxMonth)) + ' 자유예산에서 빠짐</div>';
+        html += '<div class="plan-memo actual early">' + (p.doneDate ? esc(md(p.doneDate)) + ' 지출로 기록됨 · ' : '') + esc(monthTitle(p.doneTxMonth)) + ' 자유예산에서 빠짐</div>';
       }
 
       if (isCompleting){
