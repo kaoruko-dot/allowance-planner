@@ -509,7 +509,13 @@
   }
   .cp-q{font-size:11.5px;font-weight:600;color:var(--ink-2)}
   .cp-hint{margin:-3px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
-  .complete-panel .amtwrap .inp{font-size:16px;font-weight:600;padding:10px 32px 10px 11px}
+  .cp-early{
+    margin:0;padding:8px 10px;border-radius:10px;background:var(--amber-soft);
+    border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink-2);
+    line-height:1.5;word-break:keep-all;
+  }
+  .cp-early b{color:var(--amber)}
+  .complete-panel .amtwrap .inp{font-size:16px;font-weight:600;padding:10px 32px 10px 11px;flex:1 1 auto;width:auto;min-width:0}
   .complete-panel .formerr{min-height:0}
 
   .plan.is-skipped{background:var(--surface-2);box-shadow:none;border-style:dashed}
@@ -682,8 +688,13 @@
   .fm-a{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;color:var(--amber)}
   .fitems{list-style:none;margin:5px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
   .fitems li{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--ink-2);min-width:0}
+  .fitems li.fitem{display:block;padding:4px 0}
+  .fitem-top{display:flex;align-items:baseline;gap:8px;min-width:0}
   .fitems .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .fitems .a{flex:0 0 auto;font-size:12px;white-space:nowrap}
+  .fitem-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .fitem-actions .mini{padding:5px 9px;font-size:11.5px}
+  .fitem.is-completing{background:var(--surface-2);border-radius:11px;padding:6px 8px;margin:3px 0}
   .fnote{margin:7px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.5;word-break:keep-all}
   .fnote b{color:var(--amber);font-weight:700}
   .fnote.ok b{color:var(--green)}
@@ -1539,6 +1550,7 @@
           <h3>다 쓴 뒤: 지출 완료 vs 지출 안 함</h3>
           <ul class="glist">
             <li><b>지출 완료</b>: 실제로 쓴 돈을 적으면 그 금액이 가계부 지출로 기록돼. 예상보다 적게 썼으면 <b>차액은 자유예산으로 돌아와</b>.</li>
+            <li><b>미리 지출 완료</b>: 몇 달 뒤 일정을 미리 샀으면 미래 일정의 <b>지출 완료</b>를 바로 누르면 돼. 원래 달이 아니라 <b>오늘(이번 달) 지출</b>로 기록돼 이번 달 자유예산에서 빠지고, 그 달 일정은 완료 처리돼.</li>
             <li><b>지출 안 함</b>: 안 사게 됐으면 묶여 있던 돈이 그대로 자유예산으로 돌아와. 지출 기록은 안 생겨.</li>
             <li>잘못 눌렀으면 <span class="gkey">되돌리기</span>로 다시 미완료로 만들 수 있어.</li>
           </ul>
@@ -1680,6 +1692,8 @@
     planMonth: THIS_MONTH,
     tab: 'home',
     completing: null,
+    completingMonth: null,
+    completingSource: null,
     completeCat: '기타',
     completeImpulse: false,
     completeActual: '',
@@ -2880,7 +2894,7 @@
     if (document.activeElement !== bi) bi.value = fmt(buf);
 
     // 미래 큰 일정
-    q('#futureCardHome').innerHTML = futureCardHtml(s.fut, true);
+    q('#futureCardHome').innerHTML = futureCardHtml(s.fut, true, 'home');
 
     // 모으는 중인 목표
     var gprev = q('#goalPreviewHome');
@@ -2937,7 +2951,7 @@
     }
   }
 
-  function futureCardHtml(fut, jump){
+  function futureCardHtml(fut, jump, source){
     var h = '<h2 class="sec-title">미래 큰 일정 <span class="tag">' +
       (fut.has ? fut.planCount + '건 · ' + esc(monthTitle(fut.months[fut.months.length - 1].m)) + '까지' : '없음') +
       '</span></h2>';
@@ -2979,8 +2993,23 @@
           '<span class="fm-a num">' + won(it.planSum) + '</span>' +
         '</div>' +
         '<ul class="fitems">' + it.planList.map(function(p){
-          return '<li><span class="t">' + esc(p.title) + (p.date ? ' · ' + esc(dLabel(p.date)) : '') + '</span>' +
-                 '<span class="a num">' + won(p.amount) + '</span></li>';
+          var pid = esc(p.id);
+          var isComp = state.completing === p.id && state.completingMonth === it.m &&
+                       state.completingSource === 'future' && source === state.tab;
+          var item = '<li class="fitem' + (isComp ? ' is-completing' : '') + '" data-id="' + pid + '">' +
+            '<div class="fitem-top">' +
+              '<span class="t">' + esc(p.title) + (p.date ? ' · ' + esc(dLabel(p.date)) : '') + '</span>' +
+              '<span class="a num">' + won(p.amount) + '</span>' +
+            '</div>';
+          if (isComp){
+            item += completePanelHtml(p, { early: it.m > THIS_MONTH, planMonth: it.m });
+          } else {
+            item += '<div class="fitem-actions">' +
+              '<button class="mini primary" data-act="ask-complete" data-id="' + pid + '" data-month="' + it.m + '">지출 완료</button>' +
+              '<button class="mini" data-act="skip-plan" data-id="' + pid + '" data-month="' + it.m + '">지출 안 함</button>' +
+            '</div>';
+          }
+          return item + '</li>';
         }).join('') + '</ul>';
 
       if (it.need > 0){
@@ -3052,6 +3081,45 @@
     });
   }
 
+  /* 일정의 '지출 완료' 패널 (이번 달 일정·미래 일정 공용) */
+  function completePanelHtml(p, opts){
+    opts = opts || {};
+    var id = esc(p.id);
+    var h = '<div class="complete-panel">';
+    if (opts.early){
+      h += '<p class="cp-early">📅 <b>오늘(' + esc(monthTitle(THIS_MONTH)) + ' ' + esc(md(TODAY)) + ')</b> 지출로 기록돼 · 이번 달 자유예산에서 빠지고 ' +
+           esc(monthTitle(opts.planMonth)) + ' 일정은 완료 처리돼</p>';
+    }
+    h += '<div class="cp-q">실제로 얼마 썼어?</div>' +
+      '<div class="amtwrap">' +
+        '<input class="inp cp-amt" id="cpAmount" inputmode="numeric" autocomplete="off" aria-label="실제로 쓴 돈" placeholder="' + esc(fmt(p.amount)) + '" value="' + esc(state.completeActual === '' ? '' : fmt(state.completeActual)) + '">' +
+        '<span class="unit">원</span>' +
+      '</div>' +
+      (opts.early
+        ? '<p class="cp-hint">예상 ' + won(p.amount) + ' · 실제로 쓴 만큼 이번 달 자유예산에서 빠져</p>'
+        : '<p class="cp-hint">예상 ' + won(p.amount) + ' · 차액은 자유예산에 반영돼' +
+            (num(p.amount) > 0 ? ' (덜 쓰면 자유예산으로 돌아오고, 더 쓰면 그만큼 빠져)' : '') + '</p>') +
+      '<div class="cp-q">어디에 쓴 돈이야?</div>' +
+      '<div class="catgrid">' + EXPENSE_CATS.map(function(c){
+        return '<button type="button" class="catbtn' + (state.completeCat === c ? ' on' : '') + '" data-act="complete-cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="impbtn' + (state.completeImpulse ? ' on' : '') + '" data-act="complete-imp">⚡ 충동소비였어</button>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button class="mini" data-act="complete-cancel">취소</button>' +
+          '<button class="mini primary" data-act="complete-go" data-id="' + id + '">소비내역에 기록</button>' +
+        '</div>' +
+      '</div>' +
+      (state.completeErr ? '<p class="formerr" id="cpErr">' + esc(state.completeErr) + '</p>' : '') +
+      '</div>';
+    return h;
+  }
+
+  function rerenderComplete(){
+    if (state.completingSource === 'future') render();
+    else renderPlans();
+  }
+
   function renderPlans(){
     var s = summary(state.month);
     var plans = sortPlans(s.plans);
@@ -3059,7 +3127,7 @@
       (s.skippedCount ? ' · 지출 안 함 ' + s.skippedCount : '');
     q('#planBound').textContent = won(s.bound);
     var list = q('#planList');
-    q('#futureCardPlans').innerHTML = futureCardHtml(s.fut, true);
+    q('#futureCardPlans').innerHTML = futureCardHtml(s.fut, true, 'plans');
 
     if (!plans.length){
       list.innerHTML = '<li class="empty"><span class="big">✎</span>아직 일정이 없어.<br>왼쪽에서 첫 일정을 적어보면<br>그만큼 자유 예산에서 빼고 계산해줄게.</li>';
@@ -3070,9 +3138,10 @@
       var id = esc(p.id);
       var done = !!p.done;
       var skipped = !done && !!p.skipped;
-      var isCompleting = state.completing === p.id;
+      var isCompleting = state.completing === p.id && state.completingSource !== 'future';
       var isDeleting = state.deletingPlan === p.id;
       var actual = num(p.actualAmount != null ? p.actualAmount : p.amount);
+      var earlyDone = done && p.doneTxMonth && p.doneTxMonth !== state.month;
       var html = '<li class="plan' + (done ? ' is-done' : (skipped ? ' is-skipped' : '')) + '" data-id="' + id + '">';
       if (done) html += '<span class="stamp">지출<small>완료</small></span>';
       html += '<div class="plan-top">' +
@@ -3085,29 +3154,12 @@
       if (done && num(p.actualAmount) !== num(p.amount)){
         html += '<div class="plan-memo actual">예상 ' + won(p.amount) + ' → 실제 ' + won(actual) + '</div>';
       }
+      if (earlyDone){
+        html += '<div class="plan-memo actual">' + esc(monthTitle(p.doneTxMonth)) + (p.doneDate ? ' ' + esc(md(p.doneDate)) : '') + ' 지출로 기록됨</div>';
+      }
 
       if (isCompleting){
-        html += '<div class="complete-panel">' +
-          '<div class="cp-q">실제로 얼마 썼어?</div>' +
-          '<div class="amtwrap">' +
-            '<input class="inp cp-amt" id="cpAmount" inputmode="numeric" autocomplete="off" aria-label="실제로 쓴 돈" placeholder="' + esc(fmt(p.amount)) + '" value="' + esc(state.completeActual === '' ? '' : fmt(state.completeActual)) + '">' +
-            '<span class="unit">원</span>' +
-          '</div>' +
-          '<p class="cp-hint">예상 ' + won(p.amount) + ' · 차액은 자유예산에 반영돼' +
-            (num(p.amount) > 0 ? ' (덜 쓰면 자유예산으로 돌아오고, 더 쓰면 그만큼 빠져)' : '') + '</p>' +
-          '<div class="cp-q">어디에 쓴 돈이야?</div>' +
-          '<div class="catgrid">' + EXPENSE_CATS.map(function(c){
-            return '<button type="button" class="catbtn' + (state.completeCat === c ? ' on' : '') + '" data-act="complete-cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
-          }).join('') + '</div>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-            '<button type="button" class="impbtn' + (state.completeImpulse ? ' on' : '') + '" data-act="complete-imp">⚡ 충동소비였어</button>' +
-            '<div style="display:flex;gap:6px">' +
-              '<button class="mini" data-act="complete-cancel">취소</button>' +
-              '<button class="mini primary" data-act="complete-go" data-id="' + id + '">소비내역에 기록</button>' +
-            '</div>' +
-          '</div>' +
-          (state.completeErr ? '<p class="formerr" id="cpErr">' + esc(state.completeErr) + '</p>' : '') +
-        '</div>';
+        html += completePanelHtml(p, { early: state.month > THIS_MONTH, planMonth: state.month });
       } else if (isDeleting){
         html += '<div class="inline-confirm"><p>이 일정을 지울까? 되돌릴 수 없어.</p><div class="ic-actions">' +
           '<button class="mini danger" data-act="del-plan-yes" data-id="' + id + '">삭제</button>' +
@@ -3115,7 +3167,8 @@
       } else {
         html += '<div class="plan-actions">';
         if (done){
-          html += '<span class="done-chip">' + esc(p.doneCat || '기타') + ' · 가계부에 기록됨</span>' +
+          html += '<span class="done-chip">' + esc(p.doneCat || '기타') + ' · ' +
+                  (earlyDone ? esc(monthTitle(p.doneTxMonth)) + ' 지출로 기록됨' : '가계부에 기록됨') + '</span>' +
                   '<button class="mini" data-act="uncomplete" data-id="' + id + '">완료 취소</button>';
         } else if (skipped){
           html += '<span class="skip-chip">지출 안 함 · 자유예산 복구됨</span>' +
@@ -3781,7 +3834,7 @@
     state.month = m;
     state.planMonth = m;
     state.tab = 'home';
-    state.completing = null; state.editingPlan = null; state.deletingPlan = null;
+    state.completing = null; state.completingMonth = null; state.completingSource = null; state.editingPlan = null; state.deletingPlan = null;
     state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
     q('#txAmount').value = '';
     q('#txMemo').value = '';
@@ -3952,6 +4005,8 @@
     state.month = d.getFullYear() + '-' + pad(d.getMonth() + 1);
     state.planMonth = state.month;
     state.completing = null;
+    state.completingMonth = null;
+    state.completingSource = null;
     state.editingPlan = null;
     state.deletingPlan = null;
     state.deletingTx = null;
@@ -4100,6 +4155,8 @@
     state.editingPlan = id;
     state.planMonth = state.month;
     state.completing = null;
+    state.completingMonth = null;
+    state.completingSource = null;
     state.deletingPlan = null;
     q('#planTitle').value = p.title || '';
     q('#planAmount').value = fmt(p.amount || 0);
@@ -4110,21 +4167,29 @@
     if (el){ el.focus(); el.scrollIntoView({ block:'center', behavior:'smooth' }); }
   }
 
+  /* 일정이 완료될 때 지출 기록을 어느 달에 남길지.
+     앞으로 올 달(미래 일정)을 지금 미리 처리하면 원래 달이 아니라 현재 달(이번 달) 지출이 된다. */
+  function completeTxMonth(planMonth){
+    return planMonth > THIS_MONTH ? THIS_MONTH : planMonth;
+  }
+
   function completePlan(id){
-    var m = state.month;
-    var plans = getPlans(m);
+    var planMonth = state.completingMonth || state.month;
+    var plans = getPlans(planMonth);
     var i = plans.findIndex(function(p){ return p.id === id; });
     if (i < 0) return;
     var p = plans[i];
     var actual = num(state.completeActual);
     if (!(actual > 0)){
       state.completeErr = '실제로 쓴 돈을 입력해줘.';
-      renderPlans();
+      rerenderComplete();
       var box = q('#cpAmount');
       if (box) box.focus();
       return;
     }
-    var date = (p.date && monthOf(p.date) === m) ? p.date : defaultDateFor(m);
+    var early = planMonth > THIS_MONTH;
+    var txMonth = completeTxMonth(planMonth);
+    var date = early ? TODAY : ((p.date && monthOf(p.date) === planMonth) ? p.date : defaultDateFor(planMonth));
     var tx = {
       id: 'tx_' + uid(),
       type: 'expense',
@@ -4133,7 +4198,8 @@
       memo: p.title,
       date: date,
       impulse: !!state.completeImpulse,
-      planId: p.id
+      planId: p.id,
+      planMonth: planMonth
     };
     plans[i] = Object.assign({}, p, {
       done: true,
@@ -4142,47 +4208,74 @@
       doneTxId: tx.id,
       actualAmount: actual,
       doneDate: date,
-      skipped: false
+      skipped: false,
+      doneTxMonth: txMonth
     });
-    setPlans(m, plans);
-    var txs = getTxs(m).filter(function(t){ return t.planId !== p.id; });
+    setPlans(planMonth, plans);
+    var txs = getTxs(txMonth).filter(function(t){ return t.planId !== p.id; });
     txs.unshift(tx);
-    setTxs(m, txs);
+    setTxs(txMonth, txs);
     state.completing = null;
+    state.completingMonth = null;
+    state.completingSource = null;
     state.completeImpulse = false;
     state.completeErr = '';
     state.completeActual = '';
     render();
-    var card = q('.plan[data-id="' + id + '"]');
+    var scope = q('#tab-' + state.tab) || document;
+    var card = scope.querySelector('.plan[data-id="' + id + '"], .fitem[data-id="' + id + '"]');
     if (card){
       card.classList.add('just-stamped');
       setTimeout(function(){ card.classList.remove('just-stamped'); }, 900);
     }
     var diff = num(p.amount) - actual;
-    toast(won(actual) + ' 쓴 걸로 기록했어' + (diff > 0
-      ? ' · ' + won(diff) + ' 아껴서 자유예산으로 돌아왔어'
-      : (diff < 0 ? ' · 예상보다 ' + won(-diff) + ' 더 썼어' : '')));
+    if (early){
+      var msg = won(actual) + '을 오늘(' + monthTitle(THIS_MONTH) + ') 지출로 기록했어 · ' + monthTitle(planMonth) + ' 일정은 완료';
+      if (diff > 0) msg += ' · ' + won(diff) + ' 아껴';
+      else if (diff < 0) msg += ' · 예상보다 ' + won(-diff) + ' 더 씀';
+      toast(msg);
+    } else {
+      toast(won(actual) + ' 쓴 걸로 기록했어' + (diff > 0
+        ? ' · ' + won(diff) + ' 아껴서 자유예산으로 돌아왔어'
+        : (diff < 0 ? ' · 예상보다 ' + won(-diff) + ' 더 썼어' : '')));
+    }
   }
 
-  function uncompletePlan(id){
-    var m = state.month;
+  /* 연결된 지출 기록이 어느 달에 있는지 찾는다 */
+  function findTxMonthOfPlan(planId, fallbackMonth){
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('ap_txs_') !== 0) continue;
+        var m = k.slice('ap_txs_'.length);
+        if (!/^\d{4}-\d{2}$/.test(m)) continue;
+        var arr = lsJSON(k, []);
+        if (Array.isArray(arr) && arr.some(function(t){ return t && t.planId === planId; })) return m;
+      }
+    } catch(e){}
+    return fallbackMonth;
+  }
+
+  function uncompletePlan(id, hintMonth){
+    var m = hintMonth || state.month;
     var plans = getPlans(m);
     var i = plans.findIndex(function(p){ return p.id === id; });
     if (i < 0) return;
     var p = plans[i];
-    var txs = getTxs(m).filter(function(t){ return t.planId !== p.id; });
-    setTxs(m, txs);
+    var txMonth = findTxMonthOfPlan(p.id, p.doneTxMonth || m);
+    var txs = getTxs(txMonth).filter(function(t){ return t.planId !== p.id; });
+    setTxs(txMonth, txs);
     plans[i] = Object.assign({}, p, {
-      done: false, txId: null, doneTxId: null, doneCat: null, actualAmount: null, doneDate: null, skipped: false
+      done: false, txId: null, doneTxId: null, doneCat: null, actualAmount: null, doneDate: null, skipped: false, doneTxMonth: null
     });
     setPlans(m, plans);
     render();
-    toast('완료를 취소했어 · 다시 묶인 돈으로 계산할게');
+    toast(m > THIS_MONTH ? monthTitle(m) + ' 일정을 다시 예정으로 되돌렸어 · 다시 묶인 돈으로 계산할게' : '완료를 취소했어 · 다시 묶인 돈으로 계산할게');
   }
 
   /* 지출 안 함: 묶여 있던 돈을 자유예산으로 풀어주고, 일정은 기록으로 남긴다 */
-  function skipPlan(id){
-    var m = state.month;
+  function skipPlan(id, hintMonth){
+    var m = hintMonth || state.month;
     var plans = getPlans(m);
     var i = plans.findIndex(function(p){ return p.id === id; });
     if (i < 0) return;
@@ -4192,13 +4285,17 @@
     plans[i] = Object.assign({}, p, { skipped: true, skippedAt: TODAY });
     setPlans(m, plans);
     state.completing = null;
+    state.completingMonth = null;
+    state.completingSource = null;
     state.deletingPlan = null;
     render();
-    toast('묶여 있던 ' + won(amt) + '이 자유예산으로 돌아왔어');
+    toast(m > state.month
+      ? monthTitle(m) + ' 일정을 지출 안 함으로 표시했어 · ' + won(amt) + '은 더 이상 묶이지 않아'
+      : '묶여 있던 ' + won(amt) + '이 자유예산으로 돌아왔어');
   }
 
-  function unskipPlan(id){
-    var m = state.month;
+  function unskipPlan(id, hintMonth){
+    var m = hintMonth || state.month;
     var plans = getPlans(m);
     var i = plans.findIndex(function(p){ return p.id === id; });
     if (i < 0) return;
@@ -4263,23 +4360,65 @@
     toast('수정을 취소했어');
   }
 
+  function planMonthOfTx(tx, fallback){
+    var pm = tx && tx.planMonth ? String(tx.planMonth) : '';
+    return /^\d{4}-\d{2}$/.test(pm) ? pm : fallback;
+  }
+  /* 일정과 지출 기록의 연결을 풀고 일정을 다시 미완료로 돌린다 */
+  function resetPlanLink(tx, fallbackMonth){
+    var pm = planMonthOfTx(tx, fallbackMonth);
+    var reset = function(p){
+      return p.id === tx.planId ? Object.assign({}, p, {
+        done:false, txId:null, doneTxId:null, doneCat:null, actualAmount:null, doneDate:null, skipped:false, doneTxMonth:null
+      }) : p;
+    };
+    var arr = getPlans(pm);
+    if (arr.some(function(p){ return p.id === tx.planId; })){
+      setPlans(pm, arr.map(reset));
+      return true;
+    }
+    if (pm !== fallbackMonth){
+      var arr2 = getPlans(fallbackMonth);
+      if (arr2.some(function(p){ return p.id === tx.planId; })){
+        setPlans(fallbackMonth, arr2.map(reset));
+        return true;
+      }
+    }
+    return false;
+  }
+
   /* 일정에서 만든 기록이면, 고친 내용이 일정에도 그대로 남도록 맞춰준다 */
-  function syncPlanOfTx(tx, fromMonth, toMonth){
-    var plans = getPlans(fromMonth);
+  function syncPlanOfTx(tx, fromMonth, toMonth, planMonth){
+    var pm = planMonth || planMonthOfTx(tx, fromMonth);
+    var plans = getPlans(pm);
     var i = plans.findIndex(function(p){ return p.id === tx.planId; });
-    if (i < 0) return '';
-    var moved = Object.assign({}, plans[i], { done:true, txId:tx.id, doneTxId:tx.id, date:tx.date, doneCat:tx.category, actualAmount:num(tx.amount) });
-    if (fromMonth === toMonth){
+    if (i < 0 && pm !== fromMonth){
+      plans = getPlans(fromMonth);
+      i = plans.findIndex(function(p){ return p.id === tx.planId; });
+      if (i >= 0) pm = fromMonth;
+    }
+    if (i < 0) return { note: '', planMonth: pm };
+    var stays = (fromMonth === toMonth || toMonth === pm);
+    var destMonth = stays ? pm : toMonth;
+    var moved = Object.assign({}, plans[i], {
+      done:true, txId:tx.id, doneTxId:tx.id, doneCat:tx.category,
+      actualAmount:num(tx.amount), doneDate:tx.date, doneTxMonth: toMonth
+    });
+    /* 지출 날짜가 일정의 달 안에 있을 때만 일정 날짜를 같이 맞춘다
+       (미리 지출한 기록이 다른 달에 있어도 일정은 원래 예정일을 지킨다) */
+    if (monthOf(tx.date) === destMonth) moved.date = tx.date;
+    if (stays){
+      /* 기록이 그 달에 머물거나, 기록이 일정이 원래 있던 달로 들어온 경우 → 일정은 그 달에 그대로 */
       plans[i] = moved;
-      setPlans(fromMonth, plans);
-      return '';
+      setPlans(pm, plans);
+      return { note: '', planMonth: pm };
     }
     var left = plans.filter(function(x){ return x.id !== moved.id; });
-    if (left.length) setPlans(fromMonth, left); else lsDel(KEYS.plans(fromMonth));
+    if (left.length) setPlans(pm, left); else lsDel(KEYS.plans(pm));
     var dest = getPlans(toMonth);
     dest.push(moved);
     setPlans(toMonth, dest);
-    return ' · 연결된 일정도 ' + monthTitle(toMonth) + '으로 옮겼어';
+    return { note: ' · 연결된 일정도 ' + monthTitle(toMonth) + '으로 옮겼어', planMonth: toMonth };
   }
 
   function saveTxEdit(id, fields){
@@ -4290,13 +4429,13 @@
     if (idx < 0){ state.editingTx = null; render(); return; }
     var updated = Object.assign({}, txs[idx], fields);
     var note = '';
+    var planPM = updated.planId ? planMonthOfTx(updated, fromMonth) : '';
 
     /* 수입으로 바꾸면 일정 지출 기록으로는 둘 수 없어서 일정을 다시 미완료로 돌려둔다 */
     if (updated.planId && updated.type === 'income'){
-      setPlans(fromMonth, getPlans(fromMonth).map(function(p){
-        return p.id === updated.planId ? Object.assign({}, p, { done:false, txId:null, doneTxId:null, doneCat:null, actualAmount:null }) : p;
-      }));
+      resetPlanLink(updated, fromMonth);
       updated.planId = null;
+      updated.planMonth = null;
       note += ' · 연결돼 있던 일정은 다시 미완료로 돌렸어';
     }
 
@@ -4309,7 +4448,19 @@
       dest.push(updated);
       setMonthTxs(target, sortTxsDesc(dest));
     }
-    if (updated.planId) note += syncPlanOfTx(updated, fromMonth, target);
+    if (updated.planId){
+      var sync = syncPlanOfTx(updated, fromMonth, target, planPM);
+      note += sync.note;
+      if (sync.planMonth && sync.planMonth !== updated.planMonth){
+        /* 기록이 옮겨간 달을 연결된 일정의 달로 적어둔다 */
+        updated.planMonth = sync.planMonth;
+        var where = target;
+        var stored = getTxs(where).map(function(t){
+          return t.id === updated.id ? Object.assign({}, t, { planMonth: sync.planMonth }) : t;
+        });
+        setMonthTxs(where, stored);
+      }
+    }
 
     state.editingTx = null;
     clearTxForm();
@@ -4375,10 +4526,7 @@
       q('#txDate').value = defaultDateFor(state.month);
     }
     if (alsoPlan && tx.planId){
-      var plans = getPlans(m).map(function(p){
-        return p.id === tx.planId ? Object.assign({}, p, { done:false, txId:null, doneTxId:null, doneCat:null, actualAmount:null }) : p;
-      });
-      setPlans(m, plans);
+      resetPlanLink(tx, m);
     }
     state.deletingTx = null;
     render();
@@ -4397,28 +4545,37 @@
         return;
       }
       if (act === 'ask-complete'){
+        var pm = (t.dataset.month && /^\d{4}-\d{2}$/.test(t.dataset.month)) ? t.dataset.month : state.month;
         state.completing = id;
-        var plan = getPlans(state.month).filter(function(p){ return p.id === id; })[0];
+        state.completingMonth = pm;
+        state.completingSource = t.dataset.month ? 'future' : 'list';
+        var plan = getPlans(pm).filter(function(p){ return p.id === id; })[0];
         state.completeCat = guessCat(plan ? plan.title : '');
         state.completeImpulse = false;
         state.completeActual = plan ? (num(plan.amount) > 0 ? String(num(plan.amount)) : '') : '';
         state.completeErr = '';
         state.deletingPlan = null;
-        renderPlans();
-        var card = q('.plan[data-id="' + id + '"]');
+        rerenderComplete();
+        var scope = q('#tab-' + state.tab) || document;
+        var card = scope.querySelector('.plan[data-id="' + id + '"], .fitem[data-id="' + id + '"]');
         if (card) setTimeout(function(){ card.scrollIntoView({ block:'center', behavior:'smooth' }); }, 30);
         return;
       }
-      if (act === 'complete-cat'){ state.completeCat = t.dataset.cat; renderPlans(); return; }
-      if (act === 'complete-imp'){ state.completeImpulse = !state.completeImpulse; renderPlans(); return; }
-      if (act === 'complete-cancel'){ state.completing = null; renderPlans(); return; }
+      if (act === 'complete-cat'){ state.completeCat = t.dataset.cat; rerenderComplete(); return; }
+      if (act === 'complete-imp'){ state.completeImpulse = !state.completeImpulse; rerenderComplete(); return; }
+      if (act === 'complete-cancel'){
+        state.completing = null; state.completingMonth = null; state.completingSource = null;
+        state.completeErr = '';
+        render();
+        return;
+      }
       if (act === 'complete-go'){ completePlan(id); return; }
-      if (act === 'uncomplete'){ uncompletePlan(id); return; }
-      if (act === 'skip-plan'){ skipPlan(id); return; }
-      if (act === 'unskip-plan'){ unskipPlan(id); return; }
+      if (act === 'uncomplete'){ uncompletePlan(id, t.dataset.month || null); return; }
+      if (act === 'skip-plan'){ skipPlan(id, t.dataset.month || null); return; }
+      if (act === 'unskip-plan'){ unskipPlan(id, t.dataset.month || null); return; }
       if (act === 'edit-plan'){ startEditPlan(id); return; }
       if (act === 'del-plan'){
-        state.deletingPlan = id; state.completing = null; renderPlans();
+        state.deletingPlan = id; state.completing = null; state.completingMonth = null; state.completingSource = null; renderPlans();
         var dc = q('.plan[data-id="' + id + '"]');
         if (dc) setTimeout(function(){ dc.scrollIntoView({ block:'center', behavior:'smooth' }); }, 30);
         return;
@@ -4476,7 +4633,7 @@
           state.month = gm;
           state.planMonth = gm;
           state.tab = 'plans';
-          state.completing = null; state.editingPlan = null;
+          state.completing = null; state.completingMonth = null; state.completingSource = null; state.editingPlan = null;
           state.deletingPlan = null; state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
           q('#planForm').reset();
           q('#planErr').textContent = '';
@@ -4528,7 +4685,7 @@
     if (e.target.closest('#thisMonthBtn')){
       state.month = THIS_MONTH;
       state.planMonth = THIS_MONTH;
-      state.completing = null; state.editingPlan = null; state.deletingPlan = null; state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
+      state.completing = null; state.completingMonth = null; state.completingSource = null; state.editingPlan = null; state.deletingPlan = null; state.deletingTx = null; state.editingTx = null; state.resetConfirm = false;
       q('#txAmount').value = '';
       q('#txMemo').value = '';
       q('#txDate').value = defaultDateFor(state.month);
